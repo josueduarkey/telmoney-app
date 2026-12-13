@@ -36,6 +36,7 @@ export default function AppLayout() {
         <Stack.Screen name="nueva-meta" options={sheet} />
         <Stack.Screen name="nueva-deuda" options={sheet} />
         <Stack.Screen name="nuevo-limite" options={sheet} />
+        <Stack.Screen name="bienvenida" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!linked}>
         <Stack.Screen name="conectar" />

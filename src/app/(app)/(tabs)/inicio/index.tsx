@@ -35,6 +35,15 @@ export default function HomeScreen() {
         }}
       />
       <Screen refreshing={me.isRefetching} onRefresh={refresh}>
+        {accounts.isSuccess && accounts.accounts.length === 0 ? (
+          <Card tone="muted">
+            <Text variant="bodyStrong">Configura tu cuenta</Text>
+            <Text variant="callout" color={colors.muted}>
+              Agrega tus cuentas y tu ingreso para saber cuánto puedes gastar cada día.
+            </Text>
+            <Button label="Empezar" variant="secondary" size="md" onPress={() => router.push('/bienvenida')} />
+          </Card>
+        ) : null}
         <Card tone="brand">
           <Text variant="overline" color={colors.brandDark}>
             HOY TE QUEDAN
