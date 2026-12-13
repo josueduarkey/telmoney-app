@@ -20,16 +20,18 @@ export default function SignInScreen() {
             TELMONEY
           </Text>
           <Text variant="title" accessibilityRole="header">
-            {email.step === 'email' ? 'Tus gastos, claros y al día' : 'Revisa tu correo'}
+            {titles[email.step]}
           </Text>
           <Text variant="callout" color={colors.muted}>
             {email.step === 'email'
               ? 'Entra con tu correo. Si es tu primera vez, creamos tu cuenta.'
-              : `Te mandamos un código de 6 dígitos a ${email.email.trim()}.`}
+              : email.step === 'password'
+                ? `No hay cuenta con ${email.email.trim()}. Crea una contraseña para abrirla.`
+                : `Te mandamos un código de 6 dígitos a ${email.email.trim()}.`}
           </Text>
         </View>
 
-        {email.step === 'email' ? <EmailStep {...email} /> : <CodeStep {...email} />}
+        {email.step === 'email' ? <EmailStep {...email} /> : email.step === 'password' ? <PasswordStep {...email} /> : <CodeStep {...email} />}
 
         {error ? <Feedback message={error} /> : null}
 
@@ -52,6 +54,12 @@ export default function SignInScreen() {
 
 type Flow = ReturnType<typeof useEmailCode>;
 
+const titles: Record<Flow['step'], string> = {
+  email: 'Tus gastos, claros y al día',
+  password: 'Crea tu cuenta',
+  code: 'Revisa tu correo',
+};
+
 function EmailStep({ email, setEmail, sendCode, busy }: Flow) {
   return (
     <View style={styles.form}>
@@ -68,6 +76,27 @@ function EmailStep({ email, setEmail, sendCode, busy }: Flow) {
         onSubmitEditing={sendCode}
       />
       <Button label="Continuar" icon={icons.mail} loading={busy} disabled={!email.trim()} onPress={sendCode} />
+    </View>
+  );
+}
+
+function PasswordStep({ password, setPassword, createAccount, restart, busy }: Flow) {
+  return (
+    <View style={styles.form}>
+      <Field
+        label="Contraseña"
+        value={password}
+        onChangeText={setPassword}
+        placeholder="Al menos 8 caracteres"
+        secureTextEntry
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="send"
+        onSubmitEditing={createAccount}
+        autoFocus
+      />
+      <Button label="Crear cuenta" loading={busy} disabled={!password} onPress={createAccount} />
+      <Button label="Usar otro correo" variant="ghost" disabled={busy} onPress={restart} />
     </View>
   );
 }
