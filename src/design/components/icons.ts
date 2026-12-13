@@ -1,6 +1,6 @@
 import type { IconName } from './Icon';
 
-const icon = (ios: IconName['ios'], android: string): IconName => ({ ios, android });
+const icon = (ios: IconName['ios'], android: IconName['android']): IconName => ({ ios, android });
 
 export const icons = {
   home: icon('house', 'home'),

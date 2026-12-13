@@ -1,8 +1,8 @@
-import type { SFSymbol } from 'expo-symbols';
+import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 
 export type Tone = { solid: string; tint: string; text: string };
 
-export type CategoryStyle = Tone & { symbol: SFSymbol; material: string };
+export type CategoryStyle = Tone & { symbol: SFSymbol; material: AndroidSymbol };
 
 const tones = {
   orange: { solid: '#E8772E', tint: '#FDF0E7', text: '#A84A0E' },
@@ -17,7 +17,7 @@ const tones = {
   gray: { solid: '#6B726F', tint: '#F0F1F0', text: '#3B413E' },
 } satisfies Record<string, Tone>;
 
-type Rule = { match: RegExp; tone: Tone; symbol: SFSymbol; material: string };
+type Rule = { match: RegExp; tone: Tone; symbol: SFSymbol; material: AndroidSymbol };
 
 const rules: Rule[] = [
   { match: /comida|restaur|almuerzo|cena|pupus/, tone: tones.orange, symbol: 'fork.knife', material: 'restaurant' },
