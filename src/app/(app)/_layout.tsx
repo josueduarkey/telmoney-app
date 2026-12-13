@@ -32,6 +32,10 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="registro" options={sheet} />
         <Stack.Screen name="movimiento/[id]" options={sheet} />
+        <Stack.Screen name="abono" options={sheet} />
+        <Stack.Screen name="nueva-meta" options={sheet} />
+        <Stack.Screen name="nueva-deuda" options={sheet} />
+        <Stack.Screen name="nuevo-limite" options={sheet} />
       </Stack.Protected>
       <Stack.Protected guard={!linked}>
         <Stack.Screen name="conectar" />

@@ -1,7 +1,8 @@
+import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
 import { errorMessage } from '@/core/api/errors';
-import { Card, colors, EmptyState, ErrorState, icons, ListGroup, LoadingState, Money, Screen, SectionHeader, spacing, Text } from '@/design';
+import { Card, colors, EmptyState, ErrorState, IconTile, icons, ListGroup, ListRow, LoadingState, Money, Screen, SectionHeader, spacing, Text, tones } from '@/design';
 import { FixedPaymentRow, periodSummary, useFixedPayments, useIncomes, useMarkFixedPaid } from '@/features/budget';
 import { isExpense, useMovementsInRange } from '@/features/movements';
 import { quincena, toISODate } from '@/lib/dates';
@@ -66,6 +67,12 @@ export default function BudgetScreen() {
           <Line label="Por pagar antes del cierre" amount={summary.pendingTotal} sign="−" />
         </View>
       </Card>
+
+      <ListGroup>
+        <ListRow first chevron title="Metas" subtitle="Para qué estás ahorrando" leading={<IconTile icon={icons.target} tone={tones.violet} size={36} />} onPress={() => router.push('/presupuesto/metas')} />
+        <ListRow chevron title="Deudas" subtitle="Lo que te deben y lo que debes" leading={<IconTile icon={icons.people} tone={tones.orange} size={36} />} onPress={() => router.push('/presupuesto/deudas')} />
+        <ListRow chevron title="Límites" subtitle="Topes por semana o por mes" leading={<IconTile icon={icons.gauge} tone={tones.blue} size={36} />} onPress={() => router.push('/presupuesto/limites')} />
+      </ListGroup>
 
       <View style={{ gap: spacing.md }}>
         <SectionHeader title="Suscripciones y pagos fijos" />
