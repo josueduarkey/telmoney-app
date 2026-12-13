@@ -3,9 +3,9 @@ import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
-import { isUnauthorized } from '@/core/api/errors';
+import { errorMessage, isUnauthorized } from '@/core/api/errors';
 import { sheetOptions as sheet } from '@/core/navigation/options';
-import { colors, ErrorState, LoadingState } from '@/design';
+import { Button, colors, ErrorState, LoadingState, spacing } from '@/design';
 import { useMe } from '@/features/session';
 
 export default function AppLayout() {
@@ -13,13 +13,23 @@ export default function AppLayout() {
   const { signOut } = useAuth();
 
   useEffect(() => {
-    if (isUnauthorized(me.error)) signOut();
-  }, [me.error, signOut]);
+    if (me.error) console.warn('GET /me', me.error);
+  }, [me.error]);
 
   if (me.isPending || me.error) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.surface }}>
-        {me.error ? <ErrorState message="No pudimos abrir tu cuenta." onRetry={me.refetch} /> : <LoadingState />}
+      <View style={{ flex: 1, justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.surface }}>
+        {me.error ? (
+          <>
+            <ErrorState
+              message={isUnauthorized(me.error) ? `El servidor no aceptó tu sesión: ${errorMessage(me.error)}` : errorMessage(me.error)}
+              onRetry={me.refetch}
+            />
+            <Button label="Cerrar sesión" variant="ghost" onPress={() => signOut()} />
+          </>
+        ) : (
+          <LoadingState />
+        )}
       </View>
     );
   }
