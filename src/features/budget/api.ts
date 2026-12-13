@@ -1,4 +1,5 @@
 import { api, unwrap } from '@/core/api/client';
+import type { NewIncome } from '@/core/api/types';
 
 export const fetchFixedPayments = () => unwrap(api.GET('/v1/me/fijos')).then((r) => r.fijos);
 
@@ -13,3 +14,6 @@ export function markFixedPaid(id: number, idempotencyKey: string) {
     }),
   );
 }
+
+export const createIncome = (body: NewIncome, key: string) =>
+  unwrap(api.POST('/v1/me/ingresos', { body, headers: { 'Idempotency-Key': key } }));
