@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { colors, fonts } from '@/design';
 
-type StackOptions = NonNullable<ComponentProps<typeof Stack>['screenOptions']>;
+type StackOptions = Exclude<NonNullable<ComponentProps<typeof Stack>['screenOptions']>, (...args: never[]) => unknown>;
 
 export const tabStackOptions: StackOptions = {
   headerLargeTitleEnabled: Platform.OS === 'ios',
@@ -17,4 +17,11 @@ export const tabStackOptions: StackOptions = {
   headerLargeTitleStyle: { fontFamily: fonts.displayBold },
   headerStyle: Platform.OS === 'android' ? { backgroundColor: colors.surface } : undefined,
   contentStyle: { backgroundColor: colors.surface },
+};
+
+export const sheetOptions: StackOptions = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: [0.94],
+  sheetGrabberVisible: true,
+  sheetCornerRadius: 24,
 };

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { isUnauthorized } from '@/core/api/errors';
+import { sheetOptions as sheet } from '@/core/navigation/options';
 import { colors, ErrorState, LoadingState } from '@/design';
 import { useMe } from '@/features/session';
 
@@ -29,15 +30,8 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
       <Stack.Protected guard={linked}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="registro"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: [0.94],
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 24,
-          }}
-        />
+        <Stack.Screen name="registro" options={sheet} />
+        <Stack.Screen name="movimiento/[id]" options={sheet} />
       </Stack.Protected>
       <Stack.Protected guard={!linked}>
         <Stack.Screen name="conectar" />
