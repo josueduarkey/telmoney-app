@@ -5,6 +5,22 @@ export const queryKeys = {
   fixedPayments: ['fixed-payments'] as const,
   incomes: ['incomes'] as const,
   plan: ['plan'] as const,
+  goals: ['goals'] as const,
+  debts: ['debts'] as const,
+  limits: ['limits'] as const,
+  summary: (days: number) => ['summary', days] as const,
+  summaryRoot: ['summary'] as const,
   movements: (filters: object = {}) => ['movements', filters] as const,
   movementsRoot: ['movements'] as const,
 };
+
+export const moneyKeys = [
+  queryKeys.movementsRoot,
+  queryKeys.accounts,
+  queryKeys.fixedPayments,
+  queryKeys.goals,
+  queryKeys.debts,
+  queryKeys.limits,
+  queryKeys.summaryRoot,
+  queryKeys.me,
+];
