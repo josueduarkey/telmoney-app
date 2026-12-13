@@ -83,7 +83,10 @@ export default function HomeScreen() {
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <SectionHeader title={`En qué se fue ${monthName(new Date().getMonth())}`} />
+          <SectionHeader
+            title={`En qué se fue ${monthName(new Date().getMonth())}`}
+            action={{ label: 'Tu semana', onPress: () => router.push('/inicio/reporte') }}
+          />
           {spending.total > 0 ? (
             <Card>
               <Money amount={spending.total} variant="title" />

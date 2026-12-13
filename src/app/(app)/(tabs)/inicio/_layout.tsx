@@ -6,6 +6,7 @@ export default function InicioStack() {
   return (
     <Stack screenOptions={tabStackOptions}>
       <Stack.Screen name="index" options={{ title: 'Inicio' }} />
+      <Stack.Screen name="reporte" options={{ title: 'Tu semana' }} />
     </Stack>
   );
 }
