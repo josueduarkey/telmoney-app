@@ -2,8 +2,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, colors, icons, spacing, Text } from '@/design';
-import { Feedback, Field, useEmailCode, useGoogleSignIn } from '@/features/auth';
+import { Button, colors, Feedback, Field, icons, spacing, Text } from '@/design';
+import { useEmailCode, useGoogleSignIn } from '@/features/auth';
 
 WebBrowser.maybeCompleteAuthSession();
 

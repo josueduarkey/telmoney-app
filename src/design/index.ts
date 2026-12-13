@@ -16,3 +16,6 @@ export { Segmented } from './components/Segmented';
 export type { SegmentedOption } from './components/Segmented.types';
 export { Screen } from './components/Screen';
 export { HeaderButton } from './components/HeaderButton';
+export { ProgressBar } from './components/ProgressBar';
+export { Field } from './components/Field';
+export { Feedback } from './components/Feedback';

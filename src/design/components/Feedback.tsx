@@ -1,6 +1,9 @@
 import { View } from 'react-native';
 
-import { colors, Icon, icons, radii, spacing, Text } from '@/design';
+import { colors, radii, spacing } from '../tokens';
+import { Icon } from './Icon';
+import { icons } from './icons';
+import { Text } from './Text';
 
 export function Feedback({ message, tone = 'error' }: { message: string; tone?: 'error' | 'info' }) {
   const palette = tone === 'error' ? { bg: colors.dangerTint, fg: colors.danger } : { bg: colors.surfaceAlt, fg: colors.inkSoft };

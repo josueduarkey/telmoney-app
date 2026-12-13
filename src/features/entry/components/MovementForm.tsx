@@ -5,9 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
 import type { Movement, MovementType, NewMovement } from '@/core/api/types';
-import { Button, colors, fonts, HeaderButton, icons, radii, Segmented, spacing, Text } from '@/design';
+import { Button, colors, Feedback, fonts, HeaderButton, icons, radii, Segmented, spacing, Text } from '@/design';
 import { useActiveAccounts } from '@/features/accounts';
-import { Feedback } from '@/features/auth';
 import { useCategories } from '@/features/categories';
 import { toCents } from '@/lib/money';
 

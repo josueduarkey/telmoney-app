@@ -1,6 +1,7 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, fonts, radii, spacing, Text } from '@/design';
+import { colors, fonts, radii, spacing } from '../tokens';
+import { Text } from './Text';
 
 type Props = TextInputProps & { label: string; error?: string | null };
 

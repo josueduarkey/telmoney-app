@@ -3,8 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
-import { Button, Card, colors, Icon, icons, spacing, Text } from '@/design';
-import { Feedback } from '@/features/auth';
+import { Button, Card, colors, Feedback, Icon, icons, spacing, Text } from '@/design';
 import { useLinkWhatsApp, useMe, useRefetchMeOnFocus } from '@/features/session';
 
 const steps = [
