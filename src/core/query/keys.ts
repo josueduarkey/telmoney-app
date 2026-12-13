@@ -1,4 +1,5 @@
 export const queryKeys = {
+  me: ['me'] as const,
   accounts: ['accounts'] as const,
   categories: ['categories'] as const,
   fixedPayments: ['fixed-payments'] as const,

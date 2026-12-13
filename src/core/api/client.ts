@@ -33,3 +33,13 @@ export async function unwrap<T>(promise: Promise<Result<T>>): Promise<T> {
 }
 
 export const newIdempotencyKey = () => randomUUID();
+
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  const token = await getSessionToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (init.body) headers.set('Content-Type', 'application/json');
+  const response = await fetch(`${env.apiUrl}${path}`, { ...init, headers });
+  const body = await response.json().catch(() => undefined);
+  return unwrap(Promise.resolve({ data: response.ok ? (body as T) : undefined, error: body, response }));
+}
