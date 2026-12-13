@@ -4,3 +4,4 @@ export { Keypad } from './components/Keypad';
 export { AmountDisplay } from './components/AmountDisplay';
 export { CategoryPicker } from './components/CategoryPicker';
 export { AccountPicker } from './components/AccountPicker';
+export { MovementForm } from './components/MovementForm';

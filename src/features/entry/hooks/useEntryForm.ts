@@ -1,13 +1,16 @@
 import { useState } from 'react';
 
-import type { MovementType, NewMovement } from '@/core/api/types';
+import type { Movement, MovementType, NewMovement } from '@/core/api/types';
 
-export function useEntryForm() {
-  const [type, setType] = useState<MovementType>('expense');
-  const [categoryId, setCategoryId] = useState<number | null>(null);
-  const [accountId, setAccountId] = useState<number | null>(null);
-  const [toAccountId, setToAccountId] = useState<number | null>(null);
-  const [description, setDescription] = useState('');
+const asType = (value: string | undefined): MovementType =>
+  value === 'income' || value === 'transfer' ? value : 'expense';
+
+export function useEntryForm(initial?: Movement) {
+  const [type, setType] = useState<MovementType>(asType(initial?.tipo));
+  const [categoryId, setCategoryId] = useState<number | null>(initial?.id_categoria ?? null);
+  const [accountId, setAccountId] = useState<number | null>(initial?.id_cuenta ?? null);
+  const [toAccountId, setToAccountId] = useState<number | null>(initial?.id_a_cuenta ?? null);
+  const [description, setDescription] = useState(initial?.descripcion ?? '');
 
   const changeType = (next: MovementType) => {
     setType(next);
