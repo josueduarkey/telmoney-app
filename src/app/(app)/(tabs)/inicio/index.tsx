@@ -92,7 +92,12 @@ export default function HomeScreen() {
           {recent.data?.length ? (
             <ListGroup>
               {recent.data.slice(0, 5).map((movement, index) => (
-                <MovementRow key={movement.id} movement={movement} first={index === 0} />
+                <MovementRow
+                  key={movement.id}
+                  movement={movement}
+                  first={index === 0}
+                  onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: String(movement.id) } })}
+                />
               ))}
             </ListGroup>
           ) : (

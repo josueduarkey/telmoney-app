@@ -1,11 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { useDeferredValue, useState } from 'react';
-import { ActivityIndicator, Alert, SectionList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, SectionList, StyleSheet, View } from 'react-native';
 
-import type { Movement, MovementType } from '@/core/api/types';
+import type { MovementType } from '@/core/api/types';
 import { errorMessage } from '@/core/api/errors';
 import { colors, EmptyState, ErrorState, HeaderButton, icons, LoadingState, Segmented, spacing, Text } from '@/design';
-import { groupByDay, MovementRow, useDeleteMovement, useMovementFeed } from '@/features/movements';
+import { groupByDay, MovementRow, useMovementFeed } from '@/features/movements';
 import { formatMoney } from '@/lib/money';
 
 type Filter = 'all' | MovementType;
@@ -22,18 +22,7 @@ export default function MovementsScreen() {
   const [search, setSearch] = useState('');
   const query = useDeferredValue(search.trim());
   const feed = useMovementFeed({ type: filter === 'all' ? undefined : filter, search: query || undefined });
-  const remove = useDeleteMovement();
   const sections = groupByDay(feed.data ?? []);
-
-  const confirmDelete = (movement: Movement) =>
-    Alert.alert(movement.descripcion || movement.categoria || 'Movimiento', formatMoney(movement.monto ?? 0), [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Borrar',
-        style: 'destructive',
-        onPress: () => remove.run(movement.id).catch((error) => Alert.alert('No se pudo borrar', errorMessage(error))),
-      },
-    ]);
 
   return (
     <>
@@ -72,7 +61,7 @@ export default function MovementsScreen() {
         )}
         renderItem={({ item, index, section }) => (
           <View style={[styles.item, index === 0 && styles.itemFirst, index === section.data.length - 1 && styles.itemLast]}>
-            <MovementRow movement={item} first={index === 0} onPress={() => confirmDelete(item)} />
+            <MovementRow movement={item} first={index === 0} onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: String(item.id) } })} />
           </View>
         )}
         ListEmptyComponent={
