@@ -1,10 +1,12 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 
-import { newIdempotencyKey } from '@/core/api/client';
-import type { NewMovement } from '@/core/api/types';
-import { queryKeys } from '@/core/query/keys';
+import type { Movement, MovementChanges, NewMovement } from '@/core/api/types';
+import { moneyKeys, queryKeys } from '@/core/query/keys';
+import { useKeyedMutation } from '@/core/query/mutation';
 
-import { createMovement, deleteMovement, fetchMovements, type MovementFilters } from './api';
+import { createMovement, deleteMovement, fetchMovements, updateMovement, type MovementFilters } from './api';
+
+type Page = Awaited<ReturnType<typeof fetchMovements>>;
 
 export function useMovementFeed(filters: MovementFilters) {
   return useInfiniteQuery({
@@ -20,7 +22,7 @@ export function useMovementsInRange(from: string, to: string) {
   return useQuery({
     queryKey: queryKeys.movements({ from, to, all: true }),
     queryFn: async () => {
-      const items = [];
+      const items: Movement[] = [];
       let before: number | undefined;
       for (let page = 0; page < 10; page++) {
         const result = await fetchMovements({ from, to }, before);
@@ -33,33 +35,24 @@ export function useMovementsInRange(from: string, to: string) {
   });
 }
 
-function useInvalidateMoney() {
+export function useCachedMovement(id: number) {
   const client = useQueryClient();
-  return () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: queryKeys.movementsRoot }),
-      client.invalidateQueries({ queryKey: queryKeys.accounts }),
-      client.invalidateQueries({ queryKey: queryKeys.fixedPayments }),
-      client.invalidateQueries({ queryKey: queryKeys.plan }),
-    ]);
+  for (const [, data] of client.getQueriesData<InfiniteData<Page> | Movement[]>({ queryKey: queryKeys.movementsRoot })) {
+    const list = Array.isArray(data) ? data : data?.pages.flatMap((page) => page.movimientos);
+    const found = list?.find((movement) => movement.id === id);
+    if (found) return found;
+  }
+  return undefined;
 }
 
-type Keyed<T> = T & { idempotencyKey: string };
-
 export function useCreateMovement() {
-  const invalidate = useInvalidateMoney();
-  const mutation = useMutation({
-    mutationFn: ({ idempotencyKey, ...body }: Keyed<NewMovement>) => createMovement(body, idempotencyKey),
-    onSuccess: invalidate,
-  });
-  return { ...mutation, create: (body: NewMovement) => mutation.mutateAsync({ ...body, idempotencyKey: newIdempotencyKey() }) };
+  return useKeyedMutation((body: NewMovement, key) => createMovement(body, key), moneyKeys);
+}
+
+export function useUpdateMovement() {
+  return useKeyedMutation(({ id, changes }: { id: number; changes: MovementChanges }, key) => updateMovement(id, changes, key), moneyKeys);
 }
 
 export function useDeleteMovement() {
-  const invalidate = useInvalidateMoney();
-  const mutation = useMutation({
-    mutationFn: ({ id, idempotencyKey }: Keyed<{ id: number }>) => deleteMovement(id, idempotencyKey),
-    onSuccess: invalidate,
-  });
-  return { ...mutation, remove: (id: number) => mutation.mutateAsync({ id, idempotencyKey: newIdempotencyKey() }) };
+  return useKeyedMutation((id: number, key) => deleteMovement(id, key), moneyKeys);
 }

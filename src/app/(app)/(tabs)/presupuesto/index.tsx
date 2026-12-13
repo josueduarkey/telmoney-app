@@ -35,7 +35,7 @@ export default function BudgetScreen() {
   const markPaid = (id: number, name: string) =>
     Alert.alert(`¿Ya pagaste ${name}?`, 'Lo registramos como gasto de hoy.', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Ya pagué', onPress: () => pay.markPaid(id).catch((e) => Alert.alert('No se pudo guardar', errorMessage(e))) },
+      { text: 'Ya pagué', onPress: () => pay.run(id).catch((e) => Alert.alert('No se pudo guardar', errorMessage(e))) },
     ]);
 
   const refresh = () => Promise.all([fixed.refetch(), incomes.refetch(), movements.refetch()]);
@@ -76,7 +76,7 @@ export default function BudgetScreen() {
                 key={item.id}
                 item={item}
                 first={index === 0}
-                paying={pay.isPending && pay.variables?.id === item.id}
+                paying={pay.isPending && pay.variables?.vars === item.id}
                 onPay={() => markPaid(item.id, item.nombre)}
               />
             ))}

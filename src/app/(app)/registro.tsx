@@ -30,7 +30,7 @@ export default function EntrySheet() {
   const save = async () => {
     setError(null);
     try {
-      await create.create(form.build(amount.amount));
+      await create.run(form.build(amount.amount));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } catch (cause) {

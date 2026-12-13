@@ -1,5 +1,5 @@
 import { api, unwrap } from '@/core/api/client';
-import type { MovementType, NewMovement } from '@/core/api/types';
+import type { MovementChanges, MovementType, NewMovement } from '@/core/api/types';
 
 export type MovementFilters = {
   from?: string;
@@ -39,6 +39,16 @@ export function deleteMovement(id: number, idempotencyKey: string) {
   return unwrap(
     api.DELETE('/v1/me/movimientos/{mov_id}', {
       params: { path: { mov_id: id } },
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+  );
+}
+
+export function updateMovement(id: number, body: MovementChanges, idempotencyKey: string) {
+  return unwrap(
+    api.PATCH('/v1/me/movimientos/{mov_id}', {
+      params: { path: { mov_id: id } },
+      body,
       headers: { 'Idempotency-Key': idempotencyKey },
     }),
   );

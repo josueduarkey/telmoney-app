@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
-import { newIdempotencyKey } from '@/core/api/client';
-import { queryKeys } from '@/core/query/keys';
+import { moneyKeys, queryKeys } from '@/core/query/keys';
+import { useKeyedMutation } from '@/core/query/mutation';
 
 import { fetchFixedPayments, fetchIncomes, markFixedPaid } from './api';
 
@@ -14,16 +14,5 @@ export function useIncomes() {
 }
 
 export function useMarkFixedPaid() {
-  const client = useQueryClient();
-  const mutation = useMutation({
-    mutationFn: ({ id, key }: { id: number; key: string }) => markFixedPaid(id, key),
-    onSuccess: () =>
-      Promise.all([
-        client.invalidateQueries({ queryKey: queryKeys.fixedPayments }),
-        client.invalidateQueries({ queryKey: queryKeys.movementsRoot }),
-        client.invalidateQueries({ queryKey: queryKeys.accounts }),
-        client.invalidateQueries({ queryKey: queryKeys.me }),
-      ]),
-  });
-  return { ...mutation, markPaid: (id: number) => mutation.mutateAsync({ id, key: newIdempotencyKey() }) };
+  return useKeyedMutation((id: number, key) => markFixedPaid(id, key), moneyKeys);
 }

@@ -31,7 +31,7 @@ export default function MovementsScreen() {
       {
         text: 'Borrar',
         style: 'destructive',
-        onPress: () => remove.remove(movement.id).catch((error) => Alert.alert('No se pudo borrar', errorMessage(error))),
+        onPress: () => remove.run(movement.id).catch((error) => Alert.alert('No se pudo borrar', errorMessage(error))),
       },
     ]);
 
