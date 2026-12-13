@@ -14,3 +14,5 @@ export { EmptyState, ErrorState, LoadingState } from './components/StateView';
 export { Toggle } from './components/Toggle';
 export { Segmented } from './components/Segmented';
 export type { SegmentedOption } from './components/Segmented.types';
+export { Screen } from './components/Screen';
+export { HeaderButton } from './components/HeaderButton';
