@@ -1,0 +1,9 @@
+function required(name: string, value: string | undefined) {
+  if (!value) throw new Error(`Falta ${name} en .env`);
+  return value;
+}
+
+export const env = {
+  clerkPublishableKey: required('EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY', process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY),
+  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://telmoney-bot.onrender.com',
+};
