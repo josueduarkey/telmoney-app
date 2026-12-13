@@ -14,3 +14,10 @@ export function formatMoney(amount: number, options: { sign?: 'auto' | 'always' 
 
 export const toCents = (amount: number) => Math.round(amount * 100);
 export const fromCents = (cents: number) => cents / 100;
+
+export function parseAmount(text: string) {
+  const cleaned = text.replace(/[^\d.,]/g, '').replace(',', '.');
+  if (!cleaned) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
+}

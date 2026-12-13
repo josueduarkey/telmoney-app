@@ -4,7 +4,7 @@ import type { Account } from '@/core/api/types';
 export function accountIcon(account: Pick<Account, 'tipo' | 'nombre'>): IconName {
   const kind = `${account.tipo} ${account.nombre}`.toLowerCase();
   if (/efectivo|cash/.test(kind)) return icons.cash;
-  if (/tarjeta|credito|credit/.test(kind)) return icons.card;
+  if (/tarjeta|credito|credit|card/.test(kind)) return icons.card;
   return icons.bank;
 }
 
