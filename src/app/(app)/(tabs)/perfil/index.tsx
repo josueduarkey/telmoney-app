@@ -5,6 +5,7 @@ import { Alert, View } from 'react-native';
 import { Card, colors, Icon, IconTile, icons, ListGroup, ListRow, Screen, SectionHeader, spacing, Text, tones, WhatsAppTile } from '@/design';
 import { ConnectWhatsAppCard, useMe, useUnlinkWhatsApp } from '@/features/session';
 import { parseISODate } from '@/lib/dates';
+import { formatPhone } from '@/lib/phone';
 
 const planNames: Record<string, string> = { gratis: 'Gratis', starter: 'Starter', pro: 'Pro' };
 
@@ -68,7 +69,7 @@ export default function ProfileScreen() {
             />
             <ListRow
               title="WhatsApp"
-              subtitle={profile?.usuario.whatsapp ? `+${profile.usuario.whatsapp}` : 'Conectado'}
+              subtitle={profile?.usuario.whatsapp ? formatPhone(profile.usuario.whatsapp) : 'Conectado'}
               leading={<WhatsAppTile size={36} />}
               trailing={
                 <Text variant="caption" color={colors.danger} onPress={confirmUnlink} suppressHighlighting>
