@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { newIdempotencyKey } from '../api/client';
+import { createAttemptKeys } from './attempts';
 
 type Keyed<T> = { vars: T; key: string };
 
@@ -9,9 +11,13 @@ export function useKeyedMutation<TVars, TResult>(
   invalidate: QueryKey[],
 ) {
   const client = useQueryClient();
+  const [attempts] = useState(() => createAttemptKeys(newIdempotencyKey));
   const mutation = useMutation({
     mutationFn: ({ vars, key }: Keyed<TVars>) => fn(vars, key),
-    onSuccess: () => Promise.all(invalidate.map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSuccess: (_result, { vars }) => {
+      attempts.done(vars);
+      return Promise.all(invalidate.map((queryKey) => client.invalidateQueries({ queryKey })));
+    },
   });
-  return { ...mutation, run: (vars: TVars) => mutation.mutateAsync({ vars, key: newIdempotencyKey() }) };
+  return { ...mutation, run: (vars: TVars) => mutation.mutateAsync({ vars, key: attempts.keyFor(vars) }) };
 }
