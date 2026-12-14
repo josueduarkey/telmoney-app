@@ -17,7 +17,7 @@ export default function GoalSheet() {
       <SheetMessage
         error={goals.error ? errorMessage(goals.error) : null}
         onRetry={goals.refetch}
-        missing={goals.data ? 'No encontramos esa meta' : undefined}
+        missing={goals.data && remove.isIdle ? 'No encontramos esa meta' : undefined}
         onClose={close}
       />
     );

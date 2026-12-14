@@ -73,11 +73,45 @@ export interface paths {
          */
         get: operations["listar_categorias"];
         put?: never;
-        post?: never;
+        /**
+         * Crear una categoría
+         * @description De gasto o de ingreso, con emoji si quiere. Desde ese momento el bot también la usa al anotar por WhatsApp.
+         *
+         *     409 si ya tiene una del mismo tipo con ese nombre (sin importar tildes ni mayúsculas; una de gasto y otra de ingreso sí pueden llamarse igual) o si ya tiene 60.
+         */
+        post: operations["crear_categoria"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/me/categorias/{categoria_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Borrar una categoría
+         * @description Sus movimientos, gastos fijos e ingresos pasan a «otros» de su tipo (`movidos` dice cuántos movimientos) y el bot olvida lo que aprendió para ella. No se puede deshacer.
+         *
+         *     409 con el motivo si todavía no se puede: es una de las que usa el bot («otros» (de gasto y de ingreso), «salario», «apuestas» y «diezmo y ofrendas»), o la usa un límite, un apartado o un ingreso como sobre (eso se cambia o se borra primero).
+         */
+        delete: operations["borrar_categoria"];
+        options?: never;
+        head?: never;
+        /**
+         * Editar una categoría
+         * @description El nombre y el emoji (`emoji: null` lo quita). Sus movimientos se quedan con ella.
+         *
+         *     «otros» (de gasto y de ingreso), «salario», «apuestas» y «diezmo y ofrendas» no se renombran (409): el bot las busca por nombre. Su emoji sí, y las mayúsculas también.
+         */
+        patch: operations["editar_categoria"];
         trace?: never;
     };
     "/v1/me/cuentas": {
@@ -732,6 +766,30 @@ export interface components {
              * @description `expense` o `income`.
              */
             tipo: string;
+            /**
+             * Protegida
+             * @description true: el bot la usa por nombre («otros», «salario», «apuestas», «diezmo y ofrendas»). No se renombra ni se borra; su emoji sí cambia.
+             * @example false
+             */
+            protegida: boolean;
+        };
+        /** CategoriaBorrada */
+        CategoriaBorrada: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /**
+             * Movidos
+             * @description Cuántos movimientos pasaron a «otros».
+             * @example 12
+             */
+            movidos: number;
+        };
+        /** CategoriaGuardada */
+        CategoriaGuardada: {
+            categoria: components["schemas"]["Categoria"];
         };
         /** Cerrada */
         Cerrada: {
@@ -890,6 +948,24 @@ export interface components {
             destino_tipo?: "gasto" | "meta" | "cuenta";
             /** Id Destino */
             id_destino?: number | null;
+        };
+        /**
+         * EdicionDeCategoria
+         * @description Solo cambia lo que viene; un cuerpo vacío es 422. El tipo no se cambia.
+         * @example {
+         *       "emoji": "🐱",
+         *       "nombre": "mascota"
+         *     }
+         */
+        EdicionDeCategoria: {
+            /** Nombre */
+            nombre?: string;
+            /**
+             * Emoji
+             * @description Un solo emoji; vacío o null para quitarlo.
+             * @example 🐶
+             */
+            emoji?: string | null;
         };
         /**
          * EdicionDeCuenta
@@ -1575,6 +1651,30 @@ export interface components {
              * @description Cuál fecha esperada no llegó. Sin ella, la próxima.
              */
             fecha?: string | null;
+        };
+        /**
+         * NuevaCategoria
+         * @example {
+         *       "emoji": "🐶",
+         *       "nombre": "mascotas",
+         *       "tipo": "expense"
+         *     }
+         */
+        NuevaCategoria: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Tipo
+             * @description `expense` (gasto) o `income` (ingreso). No se cambia después.
+             * @enum {string}
+             */
+            tipo: "expense" | "income";
+            /**
+             * Emoji
+             * @description Un solo emoji; vacío o null para quitarlo.
+             * @example 🐶
+             */
+            emoji?: string | null;
         };
         /**
          * NuevaCuenta
@@ -2424,6 +2524,222 @@ export interface operations {
             };
             /** @description No existe, no es tuyo o la cuenta no está vinculada a WhatsApp. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas solicitudes seguidas. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    crear_categoria: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas. */
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuevaCategoria"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaGuardada"];
+                };
+            };
+            /** @description Falta la sesión, venció o no es válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe, no es tuyo o la cuenta no está vinculada a WhatsApp. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Choca con algo que ya tienes. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Un dato no sirve; `campo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas solicitudes seguidas. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    borrar_categoria: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas. */
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                categoria_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaBorrada"];
+                };
+            };
+            /** @description Falta la sesión, venció o no es válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe, no es tuyo o la cuenta no está vinculada a WhatsApp. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Choca con algo que ya tienes. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Un dato no sirve; `campo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas solicitudes seguidas. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    editar_categoria: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas. */
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                categoria_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicionDeCategoria"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaGuardada"];
+                };
+            };
+            /** @description Falta la sesión, venció o no es válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe, no es tuyo o la cuenta no está vinculada a WhatsApp. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Choca con algo que ya tienes. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Un dato no sirve; `campo` dice cuál. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

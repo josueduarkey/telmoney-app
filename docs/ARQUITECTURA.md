@@ -16,6 +16,7 @@ src/
       abono, nueva-meta, nueva-deuda, nuevo-limite   hojas con el teclado de monto
       meta/[id], deuda/[id]       hojas de detalle, y `editar` dentro de cada una
       editar-perfil, avisos-cobros, planes   hojas que abre Perfil
+      nueva-categoria, categoria/[id]   crear, renombrar y borrar categorías
       simulador, noche-financiera   módulos de Inicio; se encienden en Perfil
       bienvenida  onboarding: cuentas e ingreso
   core/           infraestructura sin pantallas

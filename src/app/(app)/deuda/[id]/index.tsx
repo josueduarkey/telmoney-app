@@ -19,7 +19,7 @@ export default function DebtSheet() {
       <SheetMessage
         error={debts.error ? errorMessage(debts.error) : null}
         onRetry={debts.refetch}
-        missing={debts.data ? 'No encontramos esa deuda' : undefined}
+        missing={debts.data && remove.isIdle && settle.isIdle ? 'No encontramos esa deuda' : undefined}
         onClose={close}
       />
     );

@@ -8,7 +8,7 @@
 | 3 | Inicio, cuentas, movimientos (lista, búsqueda, filtros, borrar) | Hecha |
 | 4 | Registro de gasto, ingreso y transferencia con teclado de centavos | Hecha |
 | 5 | Presupuesto: quincena y pagos fijos con «Ya pagué» | Hecha |
-| 6 | Perfil: plan y uso, editar nombre, avisos de cobros, ocultar cuentas, «¿Me alcanza?», Noche financiera, WhatsApp, cerrar sesión | Hecha en la app; crear categorías espera al bot |
+| 6 | Perfil: plan y uso, editar nombre, avisos de cobros, ocultar cuentas, «¿Me alcanza?», Noche financiera, WhatsApp, cerrar sesión | Hecha; crear, editar y borrar categorías espera que se despliegue el PR #8 del bot |
 | 7 | Onboarding, editar movimientos, metas y deudas (crear, editar, borrar, abonar), límites, reporte semanal | Hecha en la app; enviar el reporte espera al bot |
 | 8 | Pruebas de lógica (`npm test`) y perfiles de EAS (`eas.json`) | Hecha |
 | 9 | Primer build en EAS, prueba en dispositivos y publicación en tiendas | Pendiente: necesita la cuenta de Expo y las de Apple y Google |
@@ -17,7 +17,7 @@
 
 | Para qué | Qué hace falta en la API | Fase |
 |---|---|---|
-| Crear y editar categorías | Escritura en `/v1/me/categorias`; hoy solo se puede leer | 6 |
+| Crear, editar y borrar categorías | Fusionar y desplegar el PR #8 del bot. La app ya lo usa | 6 |
 | Enviar el reporte por WhatsApp o correo | Guardar por dónde se envía y un envío de prueba | 7 |
 | Borrar la cuenta desde la app | Un endpoint que borre la cuenta y sus datos. Apple lo exige (regla 5.1.1(v)) | 9 |
 
