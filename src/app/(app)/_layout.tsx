@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { errorMessage, isUnauthorized } from '@/core/api/errors';
-import { sheetOptions as sheet } from '@/core/navigation/options';
+import { fittedSheetOptions as fitted, sheetOptions as sheet } from '@/core/navigation/options';
 import { Button, colors, ErrorState, LoadingState, spacing } from '@/design';
 import { useConnectLater, useMe } from '@/features/session';
 
@@ -45,20 +45,24 @@ export default function AppLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Protected guard={linked}>
         <Stack.Screen name="registro" options={sheet} />
-        <Stack.Screen name="movimiento/[id]/index" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
+        <Stack.Screen name="movimiento/[id]/index" options={fitted} />
         <Stack.Screen name="movimiento/[id]/editar" options={sheet} />
         <Stack.Screen name="abono" options={sheet} />
         <Stack.Screen name="nueva-meta" options={sheet} />
+        <Stack.Screen name="meta/[id]/index" options={fitted} />
+        <Stack.Screen name="meta/[id]/editar" options={sheet} />
         <Stack.Screen name="nueva-cuenta" options={sheet} />
         <Stack.Screen name="cuenta/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="editar-saldo" options={sheet} />
         <Stack.Screen name="reporte-semanal" options={sheet} />
         <Stack.Screen name="filtros" options={sheet} />
         <Stack.Screen name="nueva-deuda" options={sheet} />
+        <Stack.Screen name="deuda/[id]/index" options={fitted} />
+        <Stack.Screen name="deuda/[id]/editar" options={sheet} />
         <Stack.Screen name="nuevo-limite" options={sheet} />
         <Stack.Screen name="nueva-suscripcion" options={sheet} />
         <Stack.Screen name="nuevo-gasto-fijo" options={sheet} />
-        <Stack.Screen name="suscripcion/[id]/index" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
+        <Stack.Screen name="suscripcion/[id]/index" options={fitted} />
         <Stack.Screen name="suscripcion/[id]/editar" options={sheet} />
         <Stack.Screen name="bienvenida" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
