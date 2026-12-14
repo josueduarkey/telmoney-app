@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Movement } from '@/core/api/types';
-import { categoryStyle, colors, IconTile, icons, spacing, Text, tones, typography } from '@/design';
+import { categoryLabel, categoryStyle, colors, IconTile, icons, spacing, Text, tones, typography } from '@/design';
 import { formatMoney } from '@/lib/money';
 
 import { isIncome, signedAmount } from '../grouping';
@@ -15,10 +15,11 @@ function time(fecha: string) {
 export function MovementRow({ movement, first, onPress }: Props) {
   const transfer = movement.tipo === 'transfer';
   const style = transfer ? { ...tones.slate, symbol: icons.transfer.ios, material: icons.transfer.android } : categoryStyle(movement.categoria);
-  const title = movement.descripcion || movement.categoria || (transfer ? 'Transferencia' : 'Movimiento');
+  const category = categoryLabel(movement.categoria);
+  const title = movement.descripcion || category || (transfer ? 'Transferencia' : 'Movimiento');
   const detail = transfer
     ? `${movement.cuenta ?? ''} → ${movement.a_cuenta ?? ''}`
-    : [movement.categoria, movement.cuenta].filter(Boolean).join(' · ');
+    : [category, movement.cuenta].filter(Boolean).join(' · ');
   const amount = transfer ? formatMoney(movement.monto ?? 0) : formatMoney(signedAmount(movement), { sign: 'always' });
 
   return (

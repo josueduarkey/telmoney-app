@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { categoryStyle, colors, radii, spacing, Text } from '@/design';
+import { categoryLabel, categoryStyle, colors, radii, spacing, Text } from '@/design';
 import { formatMoney } from '@/lib/money';
 
 import type { CategorySlice } from '../grouping';
@@ -17,10 +17,10 @@ export function CategoryBreakdown({ slices, limit = 5 }: Props) {
         ))}
       </View>
       {visible.map((slice) => (
-        <View key={slice.name} style={styles.row} accessible accessibilityLabel={`${slice.name}, ${formatMoney(slice.amount)}`}>
+        <View key={slice.name} style={styles.row} accessible accessibilityLabel={`${categoryLabel(slice.name)}, ${formatMoney(slice.amount)}`}>
           <View style={[styles.dot, { backgroundColor: categoryStyle(slice.name).solid }]} />
           <Text style={{ flex: 1 }} numberOfLines={1}>
-            {slice.name}
+            {categoryLabel(slice.name)}
           </Text>
           <Text variant="amount" tabular>
             {formatMoney(slice.amount)}
