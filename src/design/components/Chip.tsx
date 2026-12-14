@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { colors, radii, spacing } from '../tokens';
@@ -10,13 +11,16 @@ type Props = {
   selected?: boolean;
   icon?: IconName;
   iconColor?: string;
+  leading?: ReactNode;
+  accessibilityLabel?: string;
   onPress?: () => void;
 };
 
-export function Chip({ label, selected, icon, iconColor, onPress }: Props) {
+export function Chip({ label, selected, icon, iconColor, leading, accessibilityLabel, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       onPress={() => {
         Haptics.selectionAsync();
@@ -28,10 +32,13 @@ export function Chip({ label, selected, icon, iconColor, onPress }: Props) {
         pressed && { opacity: 0.8 },
       ]}
     >
+      {leading}
       {icon && <Icon name={icon} size={16} color={selected ? '#FFFFFF' : iconColor ?? colors.ink} />}
-      <Text variant="caption" color={selected ? '#FFFFFF' : colors.ink} style={{ fontFamily: 'Inter_600SemiBold' }}>
-        {label}
-      </Text>
+      {label ? (
+        <Text variant="caption" color={selected ? '#FFFFFF' : colors.ink} style={{ fontFamily: 'Inter_600SemiBold' }}>
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
