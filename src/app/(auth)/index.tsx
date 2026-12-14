@@ -1,8 +1,8 @@
 import * as WebBrowser from 'expo-web-browser';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, colors, Feedback, Field, icons, LogoTile, spacing, Text } from '@/design';
+import { Button, colors, Feedback, Field, icons, Logo, spacing, Text } from '@/design';
 import { useEmailCode, useGoogleSignIn } from '@/features/auth';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -14,40 +14,41 @@ export default function SignInScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.body}>
-        <View style={styles.hero}>
-          <View style={styles.brand}>
-            <LogoTile size={44} />
-            <Text variant="heading">Telmoney</Text>
-          </View>
-          <Text variant="title" accessibilityRole="header">
-            {titles[email.step]}
-          </Text>
-          <Text variant="callout" color={colors.muted}>
-            {email.step === 'email'
-              ? 'Entra con tu correo. Si es tu primera vez, creamos tu cuenta.'
-              : email.step === 'password'
-                ? `No hay cuenta con ${email.email.trim()}. Crea una contraseña para abrirla.`
-                : `Te mandamos un código de 6 dígitos a ${email.email.trim()}.`}
-          </Text>
-        </View>
-
-        {email.step === 'email' ? <EmailStep {...email} /> : email.step === 'password' ? <PasswordStep {...email} /> : <CodeStep {...email} />}
-
-        {error ? <Feedback message={error} /> : null}
-
-        {email.step === 'email' ? (
-          <View style={styles.alt}>
-            <View style={styles.divider}>
-              <View style={styles.line} />
-              <Text variant="caption" color={colors.muted}>
-                o
-              </Text>
-              <View style={styles.line} />
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <View style={styles.hero}>
+            <View style={styles.brand}>
+              <Logo size={40} />
             </View>
-            <Button label="Seguir con Google" variant="secondary" loading={google.busy} onPress={google.signIn} />
+            <Text variant="title" accessibilityRole="header">
+              {titles[email.step]}
+            </Text>
+            {email.step === 'email' ? null : (
+              <Text variant="callout" color={colors.muted}>
+                {email.step === 'password'
+                  ? `No hay cuenta con ${email.email.trim()}. Crea una contraseña para abrirla.`
+                  : `Te mandamos un código de 6 dígitos a ${email.email.trim()}.`}
+              </Text>
+            )}
           </View>
-        ) : null}
+
+          {email.step === 'email' ? <EmailStep {...email} /> : email.step === 'password' ? <PasswordStep {...email} /> : <CodeStep {...email} />}
+
+          {error ? <Feedback message={error} /> : null}
+
+          {email.step === 'email' ? (
+            <View style={styles.alt}>
+              <View style={styles.divider}>
+                <View style={styles.line} />
+                <Text variant="caption" color={colors.muted}>
+                  o
+                </Text>
+                <View style={styles.line} />
+              </View>
+              <Button label="Seguir con Google" variant="secondary" loading={google.busy} onPress={google.signIn} />
+            </View>
+          ) : null}
+        </ScrollView>
       </KeyboardAvoidingView>
       <Text variant="footnote" color={colors.faint} align="center" style={styles.footer}>
         Telmoney no mueve tu dinero. Solo te ayuda a verlo claro.
@@ -127,7 +128,8 @@ function CodeStep({ verify, restart, busy }: Flow) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
-  body: { flex: 1, padding: spacing.xxl, gap: spacing.xxl, justifyContent: 'center' },
+  flex: { flex: 1 },
+  body: { flexGrow: 1, padding: spacing.xxl, gap: spacing.xxl, justifyContent: 'center' },
   hero: { gap: spacing.sm },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
   footer: { paddingHorizontal: spacing.xxl, paddingBottom: spacing.lg },
