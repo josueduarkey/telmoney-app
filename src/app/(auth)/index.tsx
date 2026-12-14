@@ -2,7 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, colors, Feedback, Field, icons, spacing, Text } from '@/design';
+import { Button, colors, Feedback, Field, icons, LogoTile, spacing, Text } from '@/design';
 import { useEmailCode, useGoogleSignIn } from '@/features/auth';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -16,9 +16,10 @@ export default function SignInScreen() {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.body}>
         <View style={styles.hero}>
-          <Text variant="overline" color={colors.brandDark}>
-            TELMONEY
-          </Text>
+          <View style={styles.brand}>
+            <LogoTile size={44} />
+            <Text variant="heading">Telmoney</Text>
+          </View>
           <Text variant="title" accessibilityRole="header">
             {titles[email.step]}
           </Text>
@@ -48,6 +49,9 @@ export default function SignInScreen() {
           </View>
         ) : null}
       </KeyboardAvoidingView>
+      <Text variant="footnote" color={colors.faint} align="center" style={styles.footer}>
+        Telmoney no mueve tu dinero. Solo te ayuda a verlo claro.
+      </Text>
     </SafeAreaView>
   );
 }
@@ -125,6 +129,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   body: { flex: 1, padding: spacing.xxl, gap: spacing.xxl, justifyContent: 'center' },
   hero: { gap: spacing.sm },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
+  footer: { paddingHorizontal: spacing.xxl, paddingBottom: spacing.lg },
   form: { gap: spacing.lg },
   alt: { gap: spacing.lg },
   divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
