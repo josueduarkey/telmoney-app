@@ -6,3 +6,4 @@ export { CategoryPicker } from './components/CategoryPicker';
 export { AccountPicker } from './components/AccountPicker';
 export { MovementForm } from './components/MovementForm';
 export { AmountSheet } from './components/AmountSheet';
+export { EntryFab } from './components/EntryFab';
