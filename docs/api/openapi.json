@@ -4626,6 +4626,84 @@
           }
         ]
       }
+    },
+    "/v1/me/cuenta": {
+      "delete": {
+        "tags": [
+          "Cuenta"
+        ],
+        "summary": "Borrar la cuenta y todos sus datos",
+        "description": "Borra a la persona del bot y **todo** lo suyo: movimientos, cuentas, metas,\ndeudas, límites, fijos, ingresos, apartados, el correo del banco, los chats y\nlo que el bot aprendió. Lo mismo que «borrar mis datos» por WhatsApp. **No se\npuede deshacer**: que la app lo confirme antes y avise que el tiempo pagado\ndel plan se pierde (Wompi no cobra solo, así que no hay nada que cancelar).\n\nQuedan, sin nombre ni número: una huella cifrada del número (para que volver\na entrar no reinicie la prueba gratis) y sus pagos (fecha, monto, plan y la\nreferencia de Wompi), que la ley pide guardar.\n\nDespués de este 200, la app borra la cuenta de Clerk (`user.delete()`) y\ncierra la sesión. Repetirlo da 200 (`borrados: false`), así que un reintento\no una cuenta que nunca conectó WhatsApp también terminan bien. No lleva\ncuerpo; acepta `Idempotency-Key` como toda escritura, aunque repetirlo ya da\nlo mismo.",
+        "operationId": "borrar_cuenta",
+        "security": [
+          {
+            "Clerk": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentaBorrada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la sesión, venció o no es válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un dato no sirve; `campo` dice cuál.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4992,6 +5070,28 @@
           "hoy"
         ],
         "title": "Cerrada"
+      },
+      "CuentaBorrada": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "borrados": {
+            "type": "boolean",
+            "title": "Borrados",
+            "description": "true: tenía WhatsApp conectado y se borró todo. false: no había nada del bot que borrar (nunca conectó WhatsApp, o ya se había borrado). En los dos casos, la app sigue y borra la cuenta de Clerk.",
+            "examples": [
+              true
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "borrados"
+        ],
+        "title": "CuentaBorrada"
       },
       "CuentaCerrada": {
         "properties": {
@@ -8323,6 +8423,10 @@
     {
       "name": "Apartados",
       "description": "El X% de lo que entra para un gasto, una meta o una cuenta: crear, «ya lo aparté», «esta vez no»."
+    },
+    {
+      "name": "Cuenta",
+      "description": "Borrar la cuenta y todos sus datos (lo que Apple exige en la app)."
     }
   ]
 }

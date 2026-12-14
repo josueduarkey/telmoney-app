@@ -9,7 +9,7 @@
 | 4 | Registro de gasto, ingreso y transferencia con teclado de centavos | Hecha |
 | 5 | Presupuesto: quincena y pagos fijos con «Ya pagué» | Hecha |
 | 6 | Perfil: plan y uso, editar nombre, avisos de cobros, ocultar cuentas, «¿Me alcanza?», Noche financiera, WhatsApp, cerrar sesión | Hecha; crear, editar y borrar categorías espera que se despliegue el PR #8 del bot |
-| 7 | Onboarding, editar movimientos, metas y deudas (crear, editar, borrar, abonar), límites, reporte semanal | Hecha en la app; enviar el reporte espera al bot |
+| 7 | Onboarding, editar movimientos, metas y deudas (crear, editar, borrar, abonar), límites, reporte semanal | Hecha; enviar el reporte por WhatsApp espera que se despliegue el PR #9 del bot |
 | 8 | Pruebas de lógica (`npm test`) y perfiles de EAS (`eas.json`) | Hecha |
 | 9 | Primer build en EAS, prueba en dispositivos y publicación en tiendas | Pendiente: necesita la cuenta de Expo y las de Apple y Google |
 
@@ -18,8 +18,8 @@
 | Para qué | Qué hace falta en la API | Fase |
 |---|---|---|
 | Crear, editar y borrar categorías | Fusionar y desplegar el PR #8 del bot. La app ya lo usa | 6 |
-| Enviar el reporte por WhatsApp o correo | Guardar por dónde se envía y un envío de prueba | 7 |
-| Borrar la cuenta desde la app | Un endpoint que borre la cuenta y sus datos. Apple lo exige (regla 5.1.1(v)) | 9 |
+| Enviar el reporte por WhatsApp | Aplicar la migración 0042 y desplegar el PR #9 del bot. La app ya lo usa; el correo queda para después | 7 |
+| Borrar la cuenta desde la app | Aplicar la migración 0043, desplegar el PR #10 del bot y activar en Clerk que cada quien pueda borrar su cuenta. Apple lo exige (regla 5.1.1(v)). La app ya lo usa | 9 |
 
 «Ver planes» solo informa. Para vender Plus o Pro dentro de la app en iOS, Apple pide compras integradas (regla 3.1.1), así que no hay botón de pago.
 

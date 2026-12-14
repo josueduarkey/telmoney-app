@@ -17,6 +17,7 @@ src/
       meta/[id], deuda/[id]       hojas de detalle, y `editar` dentro de cada una
       editar-perfil, avisos-cobros, planes   hojas que abre Perfil
       nueva-categoria, categoria/[id]   crear, renombrar y borrar categorías
+      borrar-cuenta   código por correo, borra los datos en el servidor y después el acceso en Clerk
       simulador, noche-financiera   módulos de Inicio; se encienden en Perfil
       bienvenida  onboarding: cuentas e ingreso
   core/           infraestructura sin pantallas

@@ -43,6 +43,7 @@ export default function AppLayout() {
         <Stack.Screen name="conectar" />
       </Stack.Protected>
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="borrar-cuenta" options={sheet} />
       <Stack.Protected guard={linked}>
         <Stack.Screen name="registro" options={sheet} />
         <Stack.Screen name="movimiento/[id]/index" options={fitted} />

@@ -5,6 +5,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { formatMoney } from '@/lib/money';
 import {
+  Button,
   colors,
   fonts,
   Icon,
@@ -286,6 +287,8 @@ export default function ProfileScreen() {
             </Text>
           </Pressable>
         </ListGroup>
+
+        <Button label="Borrar cuenta" variant="dangerText" onPress={() => router.push('/borrar-cuenta')} />
 
         <Text variant="footnote" color={colors.faint} align="center">
           Telmoney {Constants.expoConfig?.version} · Telmoney no mueve tu dinero.
