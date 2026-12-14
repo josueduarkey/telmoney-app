@@ -1,5 +1,6 @@
 export const queryKeys = {
   me: ['me'] as const,
+  profileSettings: ['profile-settings'] as const,
   connectLater: (userId: string | null | undefined) => ['connect-later', userId] as const,
   preference: (name: string, userId: string | null | undefined) => ['preference', name, userId] as const,
   accounts: ['accounts'] as const,

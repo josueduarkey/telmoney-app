@@ -59,6 +59,9 @@ export default function AppLayout() {
         <Stack.Screen name="nueva-deuda" options={sheet} />
         <Stack.Screen name="deuda/[id]/index" options={fitted} />
         <Stack.Screen name="deuda/[id]/editar" options={sheet} />
+        <Stack.Screen name="editar-perfil" options={fitted} />
+        <Stack.Screen name="avisos-cobros" options={fitted} />
+        <Stack.Screen name="planes" options={sheet} />
         <Stack.Screen name="nuevo-limite" options={sheet} />
         <Stack.Screen name="nueva-suscripcion" options={sheet} />
         <Stack.Screen name="nuevo-gasto-fijo" options={sheet} />

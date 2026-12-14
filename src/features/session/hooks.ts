@@ -5,11 +5,21 @@ import { useEffect } from 'react';
 
 import { env } from '@/core/config/env';
 import { queryKeys } from '@/core/query/keys';
+import { useKeyedMutation } from '@/core/query/mutation';
 
-import { fetchMe, requestLinkCode, unlinkWhatsApp } from './api';
+import { fetchMe, fetchProfileSettings, requestLinkCode, unlinkWhatsApp, updateProfile } from './api';
+import type { ProfileChanges } from './types';
 
 export function useMe(enabled = true) {
   return useQuery({ queryKey: queryKeys.me, queryFn: fetchMe, enabled });
+}
+
+export function useProfileSettings(enabled = true) {
+  return useQuery({ queryKey: queryKeys.profileSettings, queryFn: fetchProfileSettings, enabled });
+}
+
+export function useUpdateProfile() {
+  return useKeyedMutation((changes: ProfileChanges, key) => updateProfile(changes, key), [queryKeys.me, queryKeys.profileSettings]);
 }
 
 export function useRefetchMeOnFocus(active: boolean) {

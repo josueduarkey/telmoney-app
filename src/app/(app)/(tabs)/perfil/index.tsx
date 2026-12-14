@@ -20,11 +20,12 @@ import {
   Toggle,
   WhatsAppTile,
 } from '@/design';
-import { AccountLine, useActiveAccounts } from '@/features/accounts';
+import { AccountLine, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { monthlyTotal, SubscriptionMarks, useFixedPayments, useIncomes } from '@/features/budget';
 import { useCategories } from '@/features/categories';
 import { useWeeklyReport } from '@/features/report';
 import {
+  alertsSummary,
   ConnectWhatsAppCard,
   incomeSetting,
   mainIncome,
@@ -34,6 +35,7 @@ import {
   useDailyNumberModule,
   useHideBalances,
   useMe,
+  useProfileSettings,
   useUnlinkWhatsApp,
 } from '@/features/session';
 
@@ -45,12 +47,14 @@ export default function ProfileScreen() {
   const me = useMe();
   const unlink = useUnlinkWhatsApp();
   const accounts = useActiveAccounts();
+  const { isHidden } = useHiddenAccounts();
   const categories = useCategories();
   const fixed = useFixedPayments();
   const incomes = useIncomes();
   const week = useWeeklyReport();
 
   const profile = me.data?.vinculado ? me.data : null;
+  const settings = useProfileSettings(!!profile);
   const name = profile?.usuario.nombre ?? user?.fullName ?? user?.firstName ?? 'Tu cuenta';
   const email = user?.primaryEmailAddress?.emailAddress;
   const plan = planSummary(profile?.plan);
@@ -72,7 +76,7 @@ export default function ProfileScreen() {
       { text: 'Cerrar sesión', style: 'destructive', onPress: () => signOut() },
     ]);
 
-  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), categories.refetch(), fixed.refetch(), incomes.refetch(), week.refetch()]);
+  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), categories.refetch(), fixed.refetch(), incomes.refetch(), week.refetch(), profile ? settings.refetch() : null]);
 
   return (
     <>
@@ -97,14 +101,11 @@ export default function ProfileScreen() {
                 </Text>
               ) : null}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Editar perfil"
-              onPress={() => comingLater('Editar perfil')}
-              style={styles.edit}
-            >
-              <Icon name={icons.pencil} size={20} />
-            </Pressable>
+            {profile ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={() => router.push('/editar-perfil')} style={styles.edit}>
+                <Icon name={icons.pencil} size={20} />
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={styles.stats}>
@@ -122,11 +123,13 @@ export default function ProfileScreen() {
             <Text variant="caption" color={colors.inkSoft} numberOfLines={2} style={{ flex: 1 }}>
               {plan.detail}
             </Text>
-            <Pressable accessibilityRole="button" onPress={() => comingLater('Ver planes')} hitSlop={8} style={styles.plans}>
-              <Text variant="callout" color={colors.brandDark} style={{ fontFamily: fonts.semibold }}>
-                Ver planes
-              </Text>
-            </Pressable>
+            {profile ? (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/planes')} hitSlop={8} style={styles.plans}>
+                <Text variant="callout" color={colors.brandDark} style={{ fontFamily: fonts.semibold }}>
+                  Ver planes
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
 
@@ -135,7 +138,7 @@ export default function ProfileScreen() {
             <SectionHeader title="Cuentas y bancos" overline />
             <ListGroup>
               {accounts.accounts.slice(0, 3).map((account, index) => (
-                <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} />
+                <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} concealed={isHidden(account.id)} />
               ))}
               {accounts.accounts.length > 3 ? (
                 <ListRow
@@ -260,11 +263,14 @@ export default function ProfileScreen() {
                 </Text>
               }
             />
-            <ListRow
-              title="Avisos de cobros"
-              subtitle="Viene después"
-              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Avisos de cobros')} />}
-            />
+            {profile ? (
+              <ListRow
+                chevron
+                title="Avisos de cobros"
+                subtitle={alertsSummary(settings.data?.avisos_pagos) || 'Antes de cada cobro'}
+                onPress={() => router.push('/avisos-cobros')}
+              />
+            ) : null}
             <ListRow title="Idioma" trailing={<Text variant="body" color={colors.muted}>Español</Text>} />
           </ListGroup>
         </View>
