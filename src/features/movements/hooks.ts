@@ -19,20 +19,30 @@ export function useMovementFeed(filters: MovementFilters) {
   });
 }
 
+async function fetchAllMovements(filters: MovementFilters) {
+  const items: Movement[] = [];
+  let before: number | undefined;
+  for (let page = 0; page < 10; page++) {
+    const result = await fetchMovements(filters, before);
+    items.push(...result.movimientos);
+    if (!result.hay_mas) break;
+    before = result.movimientos.at(-1)?.id;
+  }
+  return items;
+}
+
 export function useMovementsInRange(from: string, to: string) {
   return useQuery({
     queryKey: queryKeys.movements({ from, to, all: true }),
-    queryFn: async () => {
-      const items: Movement[] = [];
-      let before: number | undefined;
-      for (let page = 0; page < 10; page++) {
-        const result = await fetchMovements({ from, to }, before);
-        items.push(...result.movimientos);
-        if (!result.hay_mas) break;
-        before = result.movimientos.at(-1)?.id;
-      }
-      return items;
-    },
+    queryFn: () => fetchAllMovements({ from, to }),
+  });
+}
+
+export function useAccountMovements(accountId: number, from: string, to: string) {
+  return useQuery({
+    queryKey: queryKeys.movements({ from, to, accountId, all: true }),
+    queryFn: () => fetchAllMovements({ from, to, accountId }),
+    enabled: accountId > 0,
   });
 }
 

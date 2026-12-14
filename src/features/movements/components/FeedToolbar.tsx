@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { useOpenOnce } from '@/core/navigation/useOpenOnce';
 import { categoryLabel, colors, fonts, Icon, icons, radii, spacing, Text } from '@/design';
 
 import { activeCount, clearFeedFilters, monthOptions, updateFeedFilters, type FeedFilters } from '../filters';
@@ -10,6 +10,7 @@ type Labels = { type?: string; category?: string; account?: string };
 type Props = { filters: FeedFilters; labels: Labels };
 
 export function FeedToolbar({ filters, labels }: Props) {
+  const gate = useOpenOnce();
   const count = activeCount(filters);
   const active = [
     labels.type ? { key: 'type', label: labels.type, clear: { type: undefined } } : null,
@@ -35,8 +36,10 @@ export function FeedToolbar({ filters, labels }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={count ? `Filtros, ${count} activos` : 'Filtros'}
-          onPress={() => router.push('/filtros')}
-          style={[styles.filterButton, count > 0 && styles.filterButtonOn]}
+          accessibilityState={{ disabled: gate.disabled }}
+          disabled={gate.disabled}
+          onPress={() => gate.open('/filtros', 'filtros')}
+          style={[styles.filterButton, count > 0 && styles.filterButtonOn, gate.disabled && { opacity: 0.45 }]}
         >
           <Icon name={icons.filter} size={20} color={count ? '#FFFFFF' : colors.ink} />
           <Text variant="callout" color={count ? '#FFFFFF' : colors.ink} style={{ fontFamily: fonts.semibold }}>
@@ -87,8 +90,9 @@ export function FeedToolbar({ filters, labels }: Props) {
               <Icon name={icons.close} size={14} color="#FFFFFF" />
             </Pressable>
           ))}
-          <Pressable accessibilityRole="button" onPress={clearFeedFilters} hitSlop={8} style={styles.clear}>
-            <Text variant="footnote" color={colors.muted} style={{ fontFamily: fonts.semibold, textDecorationLine: 'underline' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Limpiar filtros" onPress={clearFeedFilters} hitSlop={8} style={styles.clear}>
+            <Icon name={icons.trash} size={16} color={colors.muted} />
+            <Text variant="footnote" color={colors.muted} style={{ fontFamily: fonts.semibold }}>
               Limpiar
             </Text>
           </Pressable>
@@ -167,5 +171,5 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: colors.ink,
   },
-  clear: { height: 32, paddingHorizontal: 6, justifyContent: 'center' },
+  clear: { height: 32, paddingHorizontal: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

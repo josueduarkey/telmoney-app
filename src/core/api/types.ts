@@ -20,4 +20,5 @@ export type NewDebt = Schemas['NuevaDeuda'];
 export type Limit = Schemas['LimiteConGasto'];
 export type NewLimit = Schemas['NuevoLimite'];
 export type NewAccount = Schemas['NuevaCuenta'];
+export type AccountChanges = Schemas['EdicionDeCuenta'];
 export type NewIncome = Schemas['NuevoIngreso'];

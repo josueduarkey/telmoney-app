@@ -18,13 +18,14 @@ export type SubscriptionDraft = {
 type Props = {
   title: string;
   submitLabel: string;
+  namePlaceholder?: string;
   initial?: { name: string; cents: number; day: string; accountId: number | null; categoryId: number | null };
   busy?: boolean;
   onSubmit: (draft: SubscriptionDraft) => Promise<unknown>;
   onClose: () => void;
 };
 
-export function SubscriptionForm({ title, submitLabel, initial, busy, onSubmit, onClose }: Props) {
+export function SubscriptionForm({ title, submitLabel, namePlaceholder = 'Netflix, internet, gimnasio', initial, busy, onSubmit, onClose }: Props) {
   const { accounts } = useActiveAccounts();
   const categories = useCategories();
   const [name, setName] = useState(initial?.name ?? '');
@@ -46,7 +47,7 @@ export function SubscriptionForm({ title, submitLabel, initial, busy, onSubmit, 
         await onSubmit({ nombre: name.trim(), monto, dia, cuenta_id: accountId, categoria_id: categoryId });
       }}
     >
-      <Field label="Nombre" value={name} onChangeText={setName} placeholder="Netflix, internet, gimnasio" maxLength={40} autoFocus />
+      <Field label="Nombre" value={name} onChangeText={setName} placeholder={namePlaceholder} maxLength={40} autoFocus />
       <Field label="Día del mes" value={day} onChangeText={setDay} placeholder="15" keyboardType="number-pad" maxLength={2} />
       {accounts.length ? (
         <View style={{ marginHorizontal: -spacing.xl }}>

@@ -6,7 +6,7 @@ import { Button, categoryStyle, colors, fonts, HeaderButton, icons, spacing, Tex
 import { shortDayLabel } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
-import { nameInitial } from '../subscriptions';
+import { SubscriptionMark } from './SubscriptionMark';
 
 type Props = {
   item: FixedPayment;
@@ -32,9 +32,7 @@ export function SubscriptionDetail({ item, group, paying, removing, onPay, onEdi
   return (
     <SafeAreaView edges={['bottom']} style={styles.safe}>
       <View style={styles.header}>
-        <View style={[styles.mark, { backgroundColor: style.tint }]}>
-          <Text style={[styles.initial, { color: style.text }]}>{nameInitial(item.nombre)}</Text>
-        </View>
+        <SubscriptionMark name={item.nombre} tint={style.tint} color={style.text} />
         <View style={styles.title}>
           <Text variant="heading" accessibilityRole="header" numberOfLines={2}>
             {item.nombre}
@@ -76,8 +74,6 @@ export function SubscriptionDetail({ item, group, paying, removing, onPay, onEdi
 const styles = StyleSheet.create({
   safe: { backgroundColor: colors.surface, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  mark: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fonts.displaySemibold, fontSize: 16, lineHeight: 20 },
   title: { flex: 1, gap: 2 },
   amount: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   per: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.muted },

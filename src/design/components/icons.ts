@@ -19,6 +19,7 @@ export const icons = {
   people: icon('person.2', 'group'),
   gauge: icon('gauge.with.needle', 'speed'),
   chart: icon('chart.bar', 'bar_chart'),
+  grid: icon('square.grid.2x2', 'grid_view'),
   check: icon('checkmark', 'check'),
   calendar: icon('calendar', 'calendar_month'),
   mail: icon('envelope', 'mail'),

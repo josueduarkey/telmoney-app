@@ -1,30 +1,64 @@
 import { useAuth, useUser } from '@clerk/expo';
 import Constants from 'expo-constants';
-import { Alert, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { Card, colors, Icon, IconTile, icons, ListGroup, ListRow, Screen, SectionHeader, spacing, Text, Toggle, tones, WhatsAppTile } from '@/design';
-import { ConnectWhatsAppCard, useDailyNumberModule, useMe, useUnlinkWhatsApp } from '@/features/session';
-import { parseISODate } from '@/lib/dates';
-import { formatPhone } from '@/lib/phone';
-
-const planNames: Record<string, string> = { gratis: 'Gratis', starter: 'Starter', pro: 'Pro' };
-
-function formatDate(value: string | null | undefined) {
-  if (!value) return null;
-  return parseISODate(value).toLocaleDateString('es-SV', { day: 'numeric', month: 'long', year: 'numeric' });
-}
+import { formatMoney } from '@/lib/money';
+import { comingLater } from '@/lib/later';
+import {
+  colors,
+  fonts,
+  Icon,
+  icons,
+  ListGroup,
+  ListRow,
+  radii,
+  Screen,
+  SectionHeader,
+  spacing,
+  Text,
+  Toggle,
+  WhatsAppTile,
+} from '@/design';
+import { AccountLine, useActiveAccounts } from '@/features/accounts';
+import { monthlyTotal, SubscriptionMarks, useFixedPayments, useIncomes } from '@/features/budget';
+import { useCategories } from '@/features/categories';
+import { useWeeklyReport } from '@/features/report';
+import {
+  ConnectWhatsAppCard,
+  incomeSetting,
+  mainIncome,
+  nameInitials,
+  payDatesLabel,
+  planSummary,
+  useDailyNumberModule,
+  useHideBalances,
+  useMe,
+  useUnlinkWhatsApp,
+} from '@/features/session';
 
 export default function ProfileScreen() {
   const [dailyNumber, setDailyNumber] = useDailyNumberModule();
+  const [hidden] = useHideBalances();
   const { signOut } = useAuth();
   const { user } = useUser();
   const me = useMe();
   const unlink = useUnlinkWhatsApp();
+  const accounts = useActiveAccounts();
+  const categories = useCategories();
+  const fixed = useFixedPayments();
+  const incomes = useIncomes();
+  const week = useWeeklyReport();
+
   const profile = me.data?.vinculado ? me.data : null;
-  const name = profile?.usuario.nombre ?? user?.firstName ?? 'Tu cuenta';
+  const name = profile?.usuario.nombre ?? user?.fullName ?? user?.firstName ?? 'Tu cuenta';
   const email = user?.primaryEmailAddress?.emailAddress;
-  const plan = profile?.plan;
-  const until = formatDate(plan?.pagado_hasta ?? plan?.prueba_hasta);
+  const plan = planSummary(profile?.plan);
+  const incomeSource = mainIncome(incomes.data?.ingresos ?? []);
+  const income = incomeSetting(incomeSource);
+  const expenseCount = categories.expense.length;
+  const incomeCount = categories.income.length;
+  const weekSpent = week.report ? `Últimos 7 días · ${formatMoney(week.report.spent)}` : 'El resumen de tu semana';
 
   const confirmUnlink = () =>
     Alert.alert('¿Desconectar WhatsApp?', 'La app deja de ver tus datos. En el bot no se borra nada.', [
@@ -38,77 +72,264 @@ export default function ProfileScreen() {
       { text: 'Cerrar sesión', style: 'destructive', onPress: () => signOut() },
     ]);
 
-  return (
-    <Screen>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' }}>
-          <Text variant="heading" color={colors.brandDark}>
-            {name.charAt(0).toUpperCase()}
-          </Text>
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="bodyStrong" numberOfLines={1}>
-            {name}
-          </Text>
-          {email ? (
-            <Text variant="caption" color={colors.muted} numberOfLines={1}>
-              {email}
-            </Text>
-          ) : null}
-        </View>
-      </Card>
+  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), categories.refetch(), fixed.refetch(), incomes.refetch(), week.refetch()]);
 
-      {profile ? (
-        <View style={{ gap: spacing.md }}>
-          <SectionHeader title="Cuenta" overline />
+  return (
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Screen headerless refreshing={me.isRefetching} onRefresh={refresh}>
+        <Text variant="title" accessibilityRole="header">
+          Tu perfil
+        </Text>
+
+        <View style={styles.hero}>
+          <View style={styles.identity}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{nameInitials(name)}</Text>
+            </View>
+            <View style={styles.identityText}>
+              <Text variant="heading" numberOfLines={1}>
+                {name}
+              </Text>
+              {email ? (
+                <Text variant="caption" color={colors.inkSoft} numberOfLines={1}>
+                  {email}
+                </Text>
+              ) : null}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar perfil"
+              onPress={() => comingLater('Editar perfil')}
+              style={styles.edit}
+            >
+              <Icon name={icons.pencil} size={20} />
+            </Pressable>
+          </View>
+
+          <View style={styles.stats}>
+            <Stat value={String(accounts.accounts.length)} label="Cuentas" onPress={() => router.navigate('/inicio')} />
+            <Stat value={String(categories.all.length)} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
+            <Stat value={String(fixed.data?.length ?? 0)} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
+          </View>
+
+          <View style={styles.plan}>
+            <View style={styles.pill}>
+              <Text variant="footnote" color="#FFFFFF" style={styles.pillText}>
+                {plan.pill}
+              </Text>
+            </View>
+            <Text variant="caption" color={colors.inkSoft} numberOfLines={2} style={{ flex: 1 }}>
+              {plan.detail}
+            </Text>
+            <Pressable accessibilityRole="button" onPress={() => comingLater('Ver planes')} hitSlop={8} style={styles.plans}>
+              <Text variant="callout" color={colors.brandDark} style={{ fontFamily: fonts.semibold }}>
+                Ver planes
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {profile ? (
+          <View style={styles.section}>
+            <SectionHeader title="Cuentas y bancos" overline />
+            <ListGroup>
+              {accounts.accounts.slice(0, 3).map((account, index) => (
+                <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} />
+              ))}
+              {accounts.accounts.length > 3 ? (
+                <ListRow
+                  chevron
+                  title="Ver todas"
+                  subtitle={`${accounts.accounts.length} cuentas`}
+                  onPress={() => router.push('/perfil/cuentas')}
+                />
+              ) : null}
+              <ListRow
+                first={accounts.accounts.length === 0}
+                title="Agregar cuenta"
+                leading={<Icon name={icons.plus} size={18} color={colors.ink} />}
+                onPress={() => router.push('/nueva-cuenta')}
+              />
+            </ListGroup>
+            <Text variant="footnote" color={colors.muted}>
+              Tú escribes el saldo. Telmoney no se conecta a tu banco ni pide claves.
+            </Text>
+          </View>
+        ) : (
+          <ConnectWhatsAppCard message="Así la app muestra lo que registras con el bot." />
+        )}
+
+        {profile ? (
+          <View style={styles.section}>
+            <SectionHeader title="Conexiones" overline />
+            <ListGroup>
+              <ListRow
+                first
+                title="Sincronizar con WhatsApp"
+                subtitle="Lo que anotes allá aparece aquí"
+                leading={<WhatsAppTile size={22} />}
+                trailing={
+                  <Toggle
+                    value
+                    disabled={unlink.isPending}
+                    onValueChange={(on) => {
+                      if (!on) confirmUnlink();
+                    }}
+                  />
+                }
+              />
+              <ListRow
+                chevron
+                title="Suscripciones"
+                trailing={
+                  <Text variant="caption" color={colors.muted} tabular>
+                    {formatMoney(monthlyTotal(fixed.data ?? []))}/mes
+                  </Text>
+                }
+                leading={
+                  (fixed.data ?? []).length ? (
+                    <SubscriptionMarks names={(fixed.data ?? []).map((item) => item.nombre)} />
+                  ) : (
+                    <Icon name={icons.transfer} size={22} />
+                  )
+                }
+                onPress={() => router.navigate('/presupuesto')}
+              />
+            </ListGroup>
+          </View>
+        ) : null}
+
+        {profile ? (
+          <View style={styles.section}>
+            <SectionHeader title="Organizar y reportes" overline />
+            <ListGroup>
+              <ListRow
+                first
+                chevron
+                title="Categorías"
+                subtitle={`${expenseCount} de gasto · ${incomeCount} de ingreso`}
+                leading={<Icon name={icons.grid} size={22} />}
+                onPress={() => router.push('/perfil/categorias')}
+              />
+              <ListRow
+                chevron
+                title="Reporte semanal"
+                subtitle={weekSpent}
+                leading={<Icon name={icons.mail} size={22} />}
+                onPress={() => router.push('/reporte-semanal')}
+              />
+            </ListGroup>
+          </View>
+        ) : null}
+
+        <View style={styles.section}>
+          <SectionHeader title="Módulos" overline />
           <ListGroup>
             <ListRow
               first
-              title={`Plan ${plan?.nivel ? planNames[plan.nivel] ?? plan.nivel : 'vencido'}`}
-              subtitle={until ? `${plan?.pagado_hasta ? 'Pagado hasta' : 'Prueba hasta'} el ${until}` : undefined}
-              leading={<IconTile icon={icons.card} tone={tones.violet} size={36} />}
+              title="Número del día"
+              subtitle="Cuánto puedes gastar hoy, en Inicio"
+              trailing={<Toggle value={dailyNumber} onValueChange={setDailyNumber} />}
             />
             <ListRow
-              title="WhatsApp"
-              subtitle={profile?.usuario.whatsapp ? formatPhone(profile.usuario.whatsapp) : 'Conectado'}
-              leading={<WhatsAppTile size={36} />}
+              title="Simulador de compras"
+              subtitle="Viene después"
+              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Simulador de compras')} />}
+            />
+            <ListRow
+              title="Noche financiera"
+              subtitle="Viene después"
+              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Noche financiera')} />}
+            />
+          </ListGroup>
+          <Text variant="footnote" color={colors.muted}>
+            Número del día ya puedes usarlo. Simulador y Noche financiera vienen después.
+          </Text>
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader title="Ajustes" overline />
+          <ListGroup>
+            <ListRow first title="Fechas de pago" trailing={<Text variant="body" color={colors.muted}>{payDatesLabel(incomeSource)}</Text>} />
+            <ListRow
+              title={income.label}
               trailing={
-                <Text variant="caption" color={colors.danger} onPress={confirmUnlink} suppressHighlighting>
-                  Desconectar
+                <Text variant="body" color={colors.muted} tabular>
+                  {income.amount == null ? 'Sin monto' : formatMoney(income.amount)}
                 </Text>
               }
             />
+            <ListRow
+              title="Avisos de cobros"
+              subtitle="Viene después"
+              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Avisos de cobros')} />}
+            />
+            <ListRow title="Idioma" trailing={<Text variant="body" color={colors.muted}>Español</Text>} />
           </ListGroup>
         </View>
-      ) : (
-        <ConnectWhatsAppCard message="Así la app muestra lo que registras con el bot." />
-      )}
 
-      <View style={{ gap: spacing.md }}>
-        <SectionHeader title="Módulos" overline />
         <ListGroup>
-          <ListRow
-            first
-            title="Número del día"
-            subtitle="Cuánto puedes gastar hoy, en Inicio"
-            leading={<IconTile icon={icons.sparkle} tone={tones.yellow} size={36} />}
-            trailing={<Toggle value={dailyNumber} onValueChange={setDailyNumber} />}
-          />
+          <Pressable accessibilityRole="button" onPress={confirmSignOut} style={({ pressed }) => [styles.signOut, pressed && { opacity: 0.7 }]}>
+            <Icon name={icons.signOut} size={22} color={colors.danger} />
+            <Text variant="body" color={colors.danger}>
+              Cerrar sesión
+            </Text>
+          </Pressable>
         </ListGroup>
-      </View>
 
-      <ListGroup>
-        <ListRow
-          first
-          title="Cerrar sesión"
-          leading={<Icon name={icons.signOut} size={20} color={colors.danger} />}
-          onPress={confirmSignOut}
-        />
-      </ListGroup>
-
-      <Text variant="footnote" color={colors.faint} align="center">
-        Telmoney {Constants.expoConfig?.version} · Telmoney no mueve tu dinero.
-      </Text>
-    </Screen>
+        <Text variant="footnote" color={colors.faint} align="center">
+          Telmoney {Constants.expoConfig?.version} · Telmoney no mueve tu dinero.
+        </Text>
+      </Screen>
+    </>
   );
 }
+
+function Stat({ value, label, onPress }: { value: string; label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.stat, pressed && { opacity: 0.7 }]}>
+      <Text variant="heading" tabular>
+        {value}
+      </Text>
+      <Text variant="footnote" color={colors.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { gap: 14, padding: 18, borderRadius: 22, backgroundColor: colors.brandTint, borderWidth: 1, borderColor: colors.line },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.brand,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, color: '#FFFFFF' },
+  identityText: { flex: 1, minWidth: 0, gap: 2 },
+  edit: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stats: { flexDirection: 'row', gap: spacing.sm },
+  stat: { flex: 1, minHeight: 60, justifyContent: 'center', gap: 2, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radii.md, backgroundColor: colors.surface },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 6, paddingVertical: 6, borderRadius: radii.md, backgroundColor: colors.surface },
+  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radii.pill, backgroundColor: colors.ink },
+  pillText: { fontFamily: fonts.displayBold, lineHeight: 18 },
+  plans: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  section: { gap: spacing.sm },
+  signOut: { minHeight: 56, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+});

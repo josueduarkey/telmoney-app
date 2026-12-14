@@ -128,7 +128,7 @@ export default function MovementsScreen() {
   return (
     <RequireWhatsApp message="Conéctalo para ver y editar todo lo que registras con el bot.">
       <MovementsContent />
-      <EntryFab />
+      <EntryFab once />
     </RequireWhatsApp>
   );
 }

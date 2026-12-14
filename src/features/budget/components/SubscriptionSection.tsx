@@ -5,24 +5,16 @@ import { categoryStyle, colors, EmptyState, fonts, Icon, icons, Money, radii, sp
 import { shortDayLabel } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
-import { daysUntil, groupSubscriptions, monthlyTotal, nameInitial, nextCharge, nextChargeLabel } from '../subscriptions';
+import { daysUntil, groupSubscriptions, monthlyTotal, nextCharge, nextChargeLabel } from '../subscriptions';
+import { SubscriptionMark } from './SubscriptionMark';
 
 type Props = {
   items: FixedPayment[];
   categoryName: (item: FixedPayment) => string;
-  onAdd: () => void;
   onOpen: (item: FixedPayment) => void;
 };
 
-function Mark({ name, tint, color }: { name: string; tint: string; color: string }) {
-  return (
-    <View style={[styles.mark, { backgroundColor: tint }]}>
-      <Text style={[styles.initial, { color }]}>{nameInitial(name)}</Text>
-    </View>
-  );
-}
-
-export function SubscriptionSection({ items, categoryName, onAdd, onOpen }: Props) {
+export function SubscriptionSection({ items, categoryName, onOpen }: Props) {
   const groups = groupSubscriptions(items, categoryName);
   const total = monthlyTotal(items);
   const upcoming = nextCharge(items);
@@ -35,13 +27,10 @@ export function SubscriptionSection({ items, categoryName, onAdd, onOpen }: Prop
         <Text variant="heading" accessibilityRole="header">
           Suscripciones
         </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Agregar suscripción" onPress={onAdd} style={styles.add}>
-          <Icon name={icons.plus} size={22} />
-        </Pressable>
       </View>
 
       {items.length === 0 ? (
-        <EmptyState icon={icons.calendar} title="Sin suscripciones" message="Toca + para anotar Netflix, el internet o lo que pagas cada mes." />
+        <EmptyState icon={icons.calendar} title="Sin suscripciones" message="Usa el botón + para anotar lo que pagas cada mes." />
       ) : (
         <>
           <View style={styles.total}>
@@ -127,7 +116,7 @@ export function SubscriptionSection({ items, categoryName, onAdd, onOpen }: Prop
                       onPress={() => onOpen(item)}
                       style={[styles.row, index > 0 && styles.divider]}
                     >
-                      <Mark name={item.nombre} tint={style.tint} color={style.text} />
+                      <SubscriptionMark name={item.nombre} tint={style.tint} color={style.text} />
                       <View style={styles.rowCopy}>
                         <Text variant="bodyStrong" numberOfLines={1}>
                           {item.nombre}
@@ -165,16 +154,6 @@ function rowSubtitle(item: FixedPayment) {
 const styles = StyleSheet.create({
   section: { gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  add: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   total: { gap: spacing.md, padding: spacing.xl, borderRadius: radii.xl, backgroundColor: colors.surfaceAlt },
   bar: { flexDirection: 'row', height: 8, borderRadius: radii.pill, overflow: 'hidden' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm },
@@ -191,6 +170,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingHorizontal: 14, paddingVertical: spacing.md },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   rowCopy: { flex: 1, gap: 2 },
-  mark: { width: 40, height: 40, borderRadius: radii.sm, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fonts.displaySemibold, fontSize: 16, lineHeight: 20 },
 });

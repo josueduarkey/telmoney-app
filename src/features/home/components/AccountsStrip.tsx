@@ -16,7 +16,12 @@ export function AccountsStrip({ accounts, hidden }: Props) {
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} style={styles.bleed}>
         {accounts.map((account) => (
-          <AccountCard key={account.id} account={account} hidden={hidden} />
+          <AccountCard
+            key={account.id}
+            account={account}
+            hidden={hidden}
+            onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: String(account.id) } })}
+          />
         ))}
         <Pressable
           accessibilityRole="button"

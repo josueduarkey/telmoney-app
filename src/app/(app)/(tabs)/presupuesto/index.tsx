@@ -3,25 +3,17 @@ import { router, Stack } from 'expo-router';
 import { errorMessage } from '@/core/api/errors';
 import type { FixedPayment } from '@/core/api/types';
 import { categoryLabel, ErrorState, IconTile, icons, ListGroup, ListRow, LoadingState, Screen, spacing, Text, tones } from '@/design';
-import { periodSummary, QuincenaCard, SubscriptionSection, useFixedPayments, useIncomes } from '@/features/budget';
+import { BudgetAddMenu, SubscriptionSection, useFixedPayments } from '@/features/budget';
 import { useCategories } from '@/features/categories';
-import { EntryFab } from '@/features/entry';
-import { isExpense, useMovementsInRange } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
-import { quincena, toISODate } from '@/lib/dates';
 
 function BudgetContent() {
-  const period = quincena();
   const fixed = useFixedPayments();
-  const incomes = useIncomes();
   const categories = useCategories();
-  const movements = useMovementsInRange(toISODate(period.start), toISODate(period.end));
 
-  const spent = (movements.data ?? []).filter(isExpense).reduce((sum, movement) => sum + (movement.monto ?? 0), 0);
-  const summary = periodSummary({ fixed: fixed.data ?? [], incomes: incomes.data?.ingresos ?? [], spent });
-  const loading = fixed.isPending || incomes.isPending || movements.isPending;
-  const error = fixed.error ?? incomes.error ?? movements.error;
-  const refresh = () => Promise.all([fixed.refetch(), incomes.refetch(), movements.refetch()]);
+  const loading = fixed.isPending;
+  const error = fixed.error;
+  const refresh = () => fixed.refetch();
 
   const categoryName = (item: FixedPayment) => {
     if (item.tipo === 'tarjeta') return 'Tarjeta';
@@ -45,12 +37,10 @@ function BudgetContent() {
         <Text variant="title" accessibilityRole="header">
           Presupuesto
         </Text>
-        <QuincenaCard summary={summary} />
         <SubscriptionSection
           items={fixed.data ?? []}
           categoryName={categoryName}
-          onAdd={() => router.push('/nueva-suscripcion')}
-          onOpen={(item) => router.push({ pathname: '/suscripcion/[id]', params: { id: String(item.id) } })}
+          onOpen={(item) => router.push({ pathname: '/suscripcion/[id]/index', params: { id: String(item.id) } })}
         />
         <ListGroup>
           <ListRow first chevron title="Metas" subtitle="Para qué estás ahorrando" leading={<IconTile icon={icons.target} tone={tones.violet} size={36} />} onPress={() => router.push('/presupuesto/metas')} />
@@ -66,7 +56,7 @@ export default function BudgetScreen() {
   return (
     <RequireWhatsApp message="Conéctalo para ver tus pagos fijos, metas, deudas y límites.">
       <BudgetContent />
-      <EntryFab />
+      <BudgetAddMenu />
     </RequireWhatsApp>
   );
 }

@@ -2,21 +2,27 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { useOpenOnce } from '@/core/navigation/useOpenOnce';
 import { colors, Icon, icons, spacing, useBottomSpace } from '@/design';
 
 const SIZE = 56;
 
-export function EntryFab() {
+export function EntryFab({ once }: { once?: boolean }) {
   const bottomSpace = useBottomSpace();
+  const gate = useOpenOnce();
+  const disabled = once && gate.disabled;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Registrar movimiento"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        router.push('/registro');
+        if (once) gate.open('/registro', 'registro');
+        else router.push('/registro');
       }}
-      style={({ pressed }) => [styles.fab, { bottom: bottomSpace + spacing.lg }, pressed && { transform: [{ scale: 0.94 }] }]}
+      style={({ pressed }) => [styles.fab, { bottom: bottomSpace + spacing.lg }, disabled && { opacity: 0.45 }, pressed && !disabled && { transform: [{ scale: 0.94 }] }]}
     >
       <Icon name={icons.plus} size={24} color={colors.surface} weight="semibold" />
     </Pressable>
