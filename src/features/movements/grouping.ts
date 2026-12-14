@@ -39,3 +39,9 @@ export function spendingByCategory(movements: Movement[]): { total: number; slic
     .sort((a, b) => b.amount - a.amount);
   return { total, slices };
 }
+
+export function periodTotal(movements: Movement[]) {
+  const spent = movements.filter(isExpense).reduce((sum, m) => sum + (m.monto ?? 0), 0);
+  const earned = movements.filter(isIncome).reduce((sum, m) => sum + (m.monto ?? 0), 0);
+  return !spent && earned ? earned : -spent;
+}

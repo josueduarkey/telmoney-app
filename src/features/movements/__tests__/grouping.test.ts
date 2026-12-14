@@ -1,6 +1,6 @@
 import type { Movement } from '@/core/api/types';
 
-import { groupByDay, signedAmount, spendingByCategory } from '../grouping';
+import { groupByDay, periodTotal, signedAmount, spendingByCategory } from '../grouping';
 
 const movement = (overrides: Partial<Movement>): Movement => ({
   id: 1,
@@ -45,5 +45,13 @@ describe('grouping', () => {
     expect(total).toBe(60);
     expect(slices[0]).toEqual({ name: 'Súper', amount: 50, share: 50 / 60 });
     expect(slices).toHaveLength(2);
+  });
+});
+
+describe('periodTotal', () => {
+  it('shows spending, or income when nothing was spent', () => {
+    expect(periodTotal([movement({ tipo: 'expense', monto: 5 }), movement({ tipo: 'income', monto: 50 })])).toBe(-5);
+    expect(periodTotal([movement({ tipo: 'income', monto: 50 })])).toBe(50);
+    expect(periodTotal([])).toBe(-0);
   });
 });
