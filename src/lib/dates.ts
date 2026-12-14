@@ -58,3 +58,19 @@ export function periodRange(period: SpendingPeriod, today = new Date()) {
         : new Date(today.getFullYear(), today.getMonth(), 1);
   return { from: toISODate(start), to: toISODate(today) };
 }
+
+const shortWeekdays = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+export function shortDayLabel(value: string, today = new Date()) {
+  const date = parseISODate(value);
+  const diff = Math.round((startOfDay(today).getTime() - date.getTime()) / 86_400_000);
+  const day = `${date.getDate()} ${months[date.getMonth()].slice(0, 3)}`;
+  if (diff === 0) return `Hoy, ${day}`;
+  if (diff === 1) return `Ayer, ${day}`;
+  const year = date.getFullYear() === today.getFullYear() ? '' : ` ${date.getFullYear()}`;
+  return `${shortWeekdays[date.getDay()]}, ${day}${year}`;
+}
+
+export function timeOf(value: string) {
+  return value.length > 10 ? value.slice(11, 16) : '';
+}

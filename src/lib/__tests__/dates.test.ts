@@ -1,4 +1,4 @@
-import { dayLabel, greeting, longDate, parseISODate, periodRange, quincena, toISODate } from '../dates';
+import { dayLabel, greeting, longDate, parseISODate, periodRange, quincena, shortDayLabel, timeOf, toISODate } from '../dates';
 
 describe('dates', () => {
   const today = new Date(2026, 11, 12);
@@ -46,5 +46,24 @@ describe('periodRange', () => {
     expect(periodRange('day', today)).toEqual({ from: '2025-12-20', to: '2025-12-20' });
     expect(periodRange('quincena', today)).toEqual({ from: '2025-12-16', to: '2025-12-20' });
     expect(periodRange('month', today)).toEqual({ from: '2025-12-01', to: '2025-12-20' });
+  });
+});
+
+describe('shortDayLabel', () => {
+  const today = new Date(2025, 11, 5, 18);
+  it('names today and yesterday', () => {
+    expect(shortDayLabel('2025-12-05', today)).toBe('Hoy, 5 dic');
+    expect(shortDayLabel('2025-12-04T09:30:00', today)).toBe('Ayer, 4 dic');
+  });
+  it('uses the weekday for older days and the year when it changes', () => {
+    expect(shortDayLabel('2025-12-03', today)).toBe('Mié, 3 dic');
+    expect(shortDayLabel('2024-12-30', today)).toBe('Lun, 30 dic 2024');
+  });
+});
+
+describe('timeOf', () => {
+  it('reads the hour from a timestamp', () => {
+    expect(timeOf('2025-12-05T12:11:00')).toBe('12:11');
+    expect(timeOf('2025-12-05')).toBe('');
   });
 });
