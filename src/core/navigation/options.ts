@@ -25,3 +25,5 @@ export const sheetOptions: StackOptions = {
   sheetGrabberVisible: true,
   sheetCornerRadius: 24,
 };
+
+export const fittedSheetOptions: StackOptions = { ...sheetOptions, sheetAllowedDetents: 'fitToContents' };

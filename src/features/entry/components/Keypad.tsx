@@ -45,5 +45,5 @@ const styles = StyleSheet.create({
   grid: { gap: 6 },
   row: { flexDirection: 'row', gap: 6 },
   key: { flex: 1, height: 46, borderRadius: radii.md, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  digit: { fontFamily: fonts.displaySemibold, fontSize: 22, color: colors.ink },
+  digit: { fontFamily: fonts.displaySemibold, fontSize: 22, lineHeight: 28, color: colors.ink },
 });

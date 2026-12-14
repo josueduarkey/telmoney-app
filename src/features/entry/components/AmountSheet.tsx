@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
@@ -53,7 +53,11 @@ export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit 
         </View>
         <HeaderButton icon={icons.close} label="Cerrar" onPress={onClose} />
       </View>
-      {children ? <View style={styles.fields}>{children}</View> : null}
+      {children ? (
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.fields}>
+          {children}
+        </ScrollView>
+      ) : null}
       <AmountDisplay amount={amount.amount} tone="expense" />
       <View style={styles.bottom}>
         {error ? <Feedback message={error} /> : null}
@@ -67,6 +71,7 @@ export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
+  scroll: { flexGrow: 0, flexShrink: 1 },
   fields: { paddingHorizontal: spacing.xl, gap: spacing.md },
   bottom: { marginTop: 'auto', gap: spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
 });
