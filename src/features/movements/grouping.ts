@@ -1,5 +1,5 @@
 import type { Movement } from '@/core/api/types';
-import { dayLabel } from '@/lib/dates';
+import { dayLabel, toISODate } from '@/lib/dates';
 
 export type DaySection = { key: string; title: string; total: number; data: Movement[] };
 
@@ -25,19 +25,35 @@ export function groupByDay(movements: Movement[], today = new Date()): DaySectio
   return [...sections.values()];
 }
 
-export type CategorySlice = { name: string; amount: number; share: number };
+export type CategorySlice = { name: string; categoryId?: number | null; amount: number; share: number };
 
 export function spendingByCategory(movements: Movement[]): { total: number; slices: CategorySlice[] } {
-  const totals = new Map<string, number>();
+  const totals = new Map<string, { categoryId: number | null; amount: number }>();
   for (const movement of movements.filter(isExpense)) {
     const name = movement.categoria ?? 'Otros';
-    totals.set(name, (totals.get(name) ?? 0) + (movement.monto ?? 0));
+    const entry = totals.get(name) ?? { categoryId: movement.id_categoria, amount: 0 };
+    entry.amount += movement.monto ?? 0;
+    totals.set(name, entry);
   }
-  const total = [...totals.values()].reduce((a, b) => a + b, 0);
+  const total = [...totals.values()].reduce((sum, entry) => sum + entry.amount, 0);
   const slices = [...totals.entries()]
-    .map(([name, amount]) => ({ name, amount, share: total ? amount / total : 0 }))
+    .map(([name, entry]) => ({ name, categoryId: entry.categoryId, amount: entry.amount, share: total ? entry.amount / total : 0 }))
     .sort((a, b) => b.amount - a.amount);
   return { total, slices };
+}
+
+export function dailySpending(movements: Movement[], from: Date, to: Date) {
+  const totals = new Map<string, number>();
+  for (const movement of movements.filter(isExpense)) {
+    const key = movement.fecha.slice(0, 10);
+    totals.set(key, (totals.get(key) ?? 0) + (movement.monto ?? 0));
+  }
+  const days: { day: string; total: number }[] = [];
+  for (let date = new Date(from); date <= to; date.setDate(date.getDate() + 1)) {
+    const day = toISODate(date);
+    days.push({ day, total: totals.get(day) ?? 0 });
+  }
+  return days;
 }
 
 export function periodTotal(movements: Movement[]) {

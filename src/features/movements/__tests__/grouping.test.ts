@@ -1,6 +1,6 @@
 import type { Movement } from '@/core/api/types';
 
-import { groupByDay, periodTotal, signedAmount, spendingByCategory } from '../grouping';
+import { dailySpending, groupByDay, periodTotal, signedAmount, spendingByCategory } from '../grouping';
 
 const movement = (overrides: Partial<Movement>): Movement => ({
   id: 1,
@@ -43,7 +43,7 @@ describe('grouping', () => {
       movement({ tipo: 'income', categoria: 'Salario', monto: 500 }),
     ]);
     expect(total).toBe(60);
-    expect(slices[0]).toEqual({ name: 'Súper', amount: 50, share: 50 / 60 });
+    expect(slices[0]).toMatchObject({ name: 'Súper', amount: 50, share: 50 / 60 });
     expect(slices).toHaveLength(2);
   });
 });
@@ -53,5 +53,24 @@ describe('periodTotal', () => {
     expect(periodTotal([movement({ tipo: 'expense', monto: 5 }), movement({ tipo: 'income', monto: 50 })])).toBe(-5);
     expect(periodTotal([movement({ tipo: 'income', monto: 50 })])).toBe(50);
     expect(periodTotal([])).toBe(-0);
+  });
+});
+
+describe('dailySpending', () => {
+  it('fills every day of the range with what was spent', () => {
+    const days = dailySpending(
+      [
+        movement({ tipo: 'expense', monto: 4, fecha: '2025-12-02T10:00:00' }),
+        movement({ tipo: 'expense', monto: 1, fecha: '2025-12-02T18:00:00' }),
+        movement({ tipo: 'income', monto: 90, fecha: '2025-12-03T09:00:00' }),
+      ],
+      new Date(2025, 11, 1),
+      new Date(2025, 11, 3),
+    );
+    expect(days).toEqual([
+      { day: '2025-12-01', total: 0 },
+      { day: '2025-12-02', total: 5 },
+      { day: '2025-12-03', total: 0 },
+    ]);
   });
 });
