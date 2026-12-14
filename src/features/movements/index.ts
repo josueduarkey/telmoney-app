@@ -4,3 +4,5 @@ export * from './grouping';
 export { MovementRow } from './components/MovementRow';
 export { CategoryBreakdown } from './components/CategoryBreakdown';
 export { MovementDetail } from './components/MovementDetail';
+export * from './filters';
+export { FeedToolbar } from './components/FeedToolbar';
