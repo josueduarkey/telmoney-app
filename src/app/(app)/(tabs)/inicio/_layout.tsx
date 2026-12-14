@@ -7,6 +7,7 @@ export default function InicioStack() {
     <Stack screenOptions={tabStackOptions}>
       <Stack.Screen name="index" options={{ title: 'Inicio' }} />
       <Stack.Screen name="reporte" options={{ title: 'Tu semana' }} />
+      <Stack.Screen name="analisis" options={{ title: 'En qué gastaste' }} />
     </Stack>
   );
 }
