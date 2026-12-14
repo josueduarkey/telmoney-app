@@ -1,11 +1,12 @@
 import { router, Stack } from 'expo-router';
 import { View } from 'react-native';
 
-import { Button, Card, colors, EmptyState, icons, ListGroup, Screen, SectionHeader, spacing, Text } from '@/design';
+import { errorMessage } from '@/core/api/errors';
+import { Button, Card, colors, EmptyState, ErrorState, icons, ListGroup, LoadingState, Screen, SectionHeader, spacing, Text } from '@/design';
 import { useActiveAccounts } from '@/features/accounts';
 import { EntryFab } from '@/features/entry';
 import { AccountsStrip, BalanceSummary, DailyNumberStrip, HomeHeader, SpendingOverview } from '@/features/home';
-import { MovementRow, useMovementFeed } from '@/features/movements';
+import { MovementRow, useMovementFeed, useRefreshMovements } from '@/features/movements';
 import { RequireWhatsApp, useDailyNumberModule, useHideBalances, useMe } from '@/features/session';
 
 const RECENT_COUNT = 3;
@@ -14,11 +15,25 @@ function HomeContent() {
   const me = useMe();
   const accounts = useActiveAccounts();
   const recent = useMovementFeed({});
+  const refreshMovements = useRefreshMovements();
   const [hidden, setHidden] = useHideBalances();
   const [dailyNumber] = useDailyNumberModule();
   const profile = me.data?.vinculado ? me.data : null;
 
-  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), recent.refetch()]);
+  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), refreshMovements()]);
+  const offline = !accounts.data && !recent.data && accounts.error && recent.error ? accounts.error : null;
+
+  if (offline) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Screen headerless refreshing={me.isRefetching} onRefresh={refresh} contentContainerStyle={{ gap: spacing.xxxl }}>
+          <HomeHeader name={profile?.usuario.nombre} />
+          <ErrorState message={errorMessage(offline)} onRetry={refresh} />
+        </Screen>
+      </>
+    );
+  }
 
   return (
     <>
@@ -26,7 +41,13 @@ function HomeContent() {
       <Screen headerless refreshing={me.isRefetching} onRefresh={refresh} contentContainerStyle={{ gap: spacing.xxxl }}>
         <HomeHeader name={profile?.usuario.nombre} />
 
-        {accounts.isSuccess && accounts.accounts.length === 0 ? (
+        {!accounts.data ? (
+          accounts.error ? (
+            <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} />
+          ) : (
+            <LoadingState />
+          )
+        ) : accounts.accounts.length === 0 ? (
           <Card tone="muted">
             <Text variant="bodyStrong">Configura tu cuenta</Text>
             <Text variant="callout" color={colors.muted}>
@@ -40,11 +61,17 @@ function HomeContent() {
 
         <SpendingOverview />
 
-        <AccountsStrip accounts={accounts.accounts} hidden={hidden} />
+        {accounts.data ? <AccountsStrip accounts={accounts.accounts} hidden={hidden} /> : null}
 
         <View style={{ gap: spacing.md }}>
           <SectionHeader title="Últimos movimientos" action={{ label: 'Ver todo', onPress: () => router.navigate('/movimientos') }} />
-          {recent.data?.length ? (
+          {!recent.data ? (
+            recent.error ? (
+              <ErrorState message={errorMessage(recent.error)} onRetry={recent.refetch} />
+            ) : (
+              <LoadingState />
+            )
+          ) : recent.data.length ? (
             <ListGroup>
               {recent.data.slice(0, RECENT_COUNT).map((movement, index) => (
                 <MovementRow
