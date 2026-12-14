@@ -1,4 +1,4 @@
-import { formatMoney, fromCents, parseAmount, splitMoney, toCents } from '../money';
+import { debtToBalance, formatMoney, fromCents, parseAmount, splitMoney, toCents } from '../money';
 
 describe('money', () => {
   it('splits whole and cents with thousands separators', () => {
@@ -15,6 +15,12 @@ describe('money', () => {
   it('converts cents without float drift', () => {
     expect(toCents(19.99)).toBe(1999);
     expect(fromCents(1999)).toBe(19.99);
+  });
+
+  it('turns what a card owes into a negative balance', () => {
+    expect(debtToBalance(200)).toBe(-200);
+    expect(debtToBalance(-200)).toBe(-200);
+    expect(debtToBalance(0)).toBe(0);
   });
 
   it('parses typed amounts', () => {

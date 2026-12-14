@@ -1,5 +1,5 @@
 import type { NewAccount, NewIncome } from '@/core/api/types';
-import { parseAmount } from '@/lib/money';
+import { debtToBalance, parseAmount } from '@/lib/money';
 
 export type AccountKind = 'cash' | 'bank' | 'card';
 
@@ -26,7 +26,8 @@ export const frequencyHint: Record<Frequency, string> = {
 export function toNewAccount(draft: AccountDraft): NewAccount | null {
   const name = draft.name.trim();
   if (!name) return null;
-  return { nombre: name, tipo: draft.kind, saldo: parseAmount(draft.balance) };
+  const amount = parseAmount(draft.balance);
+  return { nombre: name, tipo: draft.kind, saldo: draft.kind === 'card' && amount != null ? debtToBalance(amount) : amount };
 }
 
 export function toNewIncome(draft: IncomeDraft): NewIncome | null {

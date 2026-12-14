@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { toCents } from '@/lib/money';
+import { debtToBalance, toCents } from '@/lib/money';
 import { isCreditCard, shownBalance, useActiveAccounts, useUpdateAccount } from '@/features/accounts';
 import { AmountSheet } from '@/features/entry';
 import { LoadingState, Text, colors } from '@/design';
@@ -29,7 +29,7 @@ export default function EditBalanceSheet() {
       allowZero
       initialCents={toCents(Math.abs(shownBalance(account)))}
       busy={update.isPending}
-      onSubmit={(amount) => update.run({ id: account.id, changes: { saldo_actual: credit ? -Math.abs(amount) : amount } })}
+      onSubmit={(amount) => update.run({ id: account.id, changes: { saldo_actual: credit ? debtToBalance(amount) : amount } })}
       onClose={() => router.back()}
     />
   );
