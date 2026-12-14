@@ -20,4 +20,5 @@ export { ProgressBar } from './components/ProgressBar';
 export { Field } from './components/Field';
 export { Feedback } from './components/Feedback';
 export { Logo, LogoMark, LogoTile } from './components/Logo';
+export { GoogleLogo } from './components/GoogleLogo';
 export { WhatsAppLogo, WhatsAppTile, whatsappGreen } from './components/WhatsAppLogo';
