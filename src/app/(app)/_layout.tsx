@@ -45,7 +45,8 @@ export default function AppLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Protected guard={linked}>
         <Stack.Screen name="registro" options={sheet} />
-        <Stack.Screen name="movimiento/[id]" options={sheet} />
+        <Stack.Screen name="movimiento/[id]/index" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
+        <Stack.Screen name="movimiento/[id]/editar" options={sheet} />
         <Stack.Screen name="abono" options={sheet} />
         <Stack.Screen name="nueva-meta" options={sheet} />
         <Stack.Screen name="nueva-cuenta" options={sheet} />

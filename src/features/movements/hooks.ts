@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
+import { useCallback, useSyncExternalStore } from 'react';
 
 import type { Movement, MovementChanges, NewMovement } from '@/core/api/types';
 import { moneyKeys, queryKeys } from '@/core/query/keys';
@@ -35,14 +36,20 @@ export function useMovementsInRange(from: string, to: string) {
   });
 }
 
-export function useCachedMovement(id: number) {
-  const client = useQueryClient();
+function findCached(client: QueryClient, id: number) {
   for (const [, data] of client.getQueriesData<InfiniteData<Page> | Movement[]>({ queryKey: queryKeys.movementsRoot })) {
     const list = Array.isArray(data) ? data : data?.pages.flatMap((page) => page.movimientos);
     const found = list?.find((movement) => movement.id === id);
     if (found) return found;
   }
   return undefined;
+}
+
+export function useCachedMovement(id: number) {
+  const client = useQueryClient();
+  const subscribe = useCallback((notify: () => void) => client.getQueryCache().subscribe(notify), [client]);
+  const read = () => findCached(client, id);
+  return useSyncExternalStore(subscribe, read, read);
 }
 
 export function useCreateMovement() {

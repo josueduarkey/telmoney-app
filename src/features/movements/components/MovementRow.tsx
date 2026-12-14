@@ -2,15 +2,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Movement } from '@/core/api/types';
 import { categoryLabel, categoryStyle, colors, IconTile, icons, spacing, Text, tones, typography } from '@/design';
+import { timeOf } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
 import { isIncome, signedAmount } from '../grouping';
 
 type Props = { movement: Movement; first?: boolean; onPress?: () => void };
-
-function time(fecha: string) {
-  return fecha.length > 10 ? fecha.slice(11, 16) : '';
-}
 
 export function MovementRow({ movement, first, onPress }: Props) {
   const transfer = movement.tipo === 'transfer';
@@ -40,9 +37,9 @@ export function MovementRow({ movement, first, onPress }: Props) {
         <Text variant="amount" color={isIncome(movement) ? colors.brandDark : colors.ink} tabular>
           {amount}
         </Text>
-        {time(movement.fecha) ? (
+        {timeOf(movement.fecha) ? (
           <Text variant="footnote" color={colors.muted}>
-            {time(movement.fecha)}
+            {timeOf(movement.fecha)}
           </Text>
         ) : null}
       </View>
