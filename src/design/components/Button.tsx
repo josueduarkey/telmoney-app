@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { colors, radii, spacing, touchTarget } from '../tokens';
@@ -11,6 +12,7 @@ type Props = Omit<PressableProps, 'children'> & {
   label: string;
   variant?: Variant;
   icon?: IconName;
+  leading?: ReactNode;
   loading?: boolean;
   size?: 'md' | 'lg';
 };
@@ -22,7 +24,7 @@ const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
   danger: { bg: colors.surface, fg: colors.danger, border: colors.lineStrong },
 };
 
-export function Button({ label, variant = 'primary', icon, loading, size = 'lg', disabled, onPress, style, ...rest }: Props) {
+export function Button({ label, variant = 'primary', icon, leading, loading, size = 'lg', disabled, onPress, style, ...rest }: Props) {
   const tone = palette[variant];
   const inactive = disabled || loading;
   return (
@@ -46,7 +48,7 @@ export function Button({ label, variant = 'primary', icon, loading, size = 'lg',
         <ActivityIndicator color={tone.fg} />
       ) : (
         <View style={styles.content}>
-          {icon && <Icon name={icon} size={18} color={tone.fg} weight="semibold" />}
+          {leading ?? (icon && <Icon name={icon} size={18} color={tone.fg} weight="semibold" />)}
           <Text variant="bodyStrong" color={tone.fg} style={{ fontSize: size === 'lg' ? 16 : 15 }}>
             {label}
           </Text>
