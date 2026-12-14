@@ -1,62 +1,97 @@
 import { router, Stack } from 'expo-router';
-import { useDeferredValue, useState } from 'react';
-import { ActivityIndicator, SectionList, StyleSheet, View } from 'react-native';
+import { useDeferredValue } from 'react';
+import { ActivityIndicator, Platform, SectionList, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { MovementType } from '@/core/api/types';
 import { errorMessage } from '@/core/api/errors';
-import { colors, EmptyState, ErrorState, icons, LoadingState, Segmented, spacing, Text, useBottomSpace } from '@/design';
+import { Button, colors, EmptyState, ErrorState, fonts, icons, LoadingState, spacing, Text, useBottomSpace } from '@/design';
+import { useActiveAccounts } from '@/features/accounts';
+import { useCategories } from '@/features/categories';
 import { EntryFab } from '@/features/entry';
-import { groupByDay, MovementRow, useMovementFeed } from '@/features/movements';
+import {
+  activeCount,
+  clearFeedFilters,
+  FeedToolbar,
+  groupByDay,
+  MovementRow,
+  periodTotal,
+  toQuery,
+  typeLabels,
+  useFeedFilters,
+  useMovementFeed,
+} from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
 import { formatMoney } from '@/lib/money';
 
-type Filter = 'all' | MovementType;
-
-const filters: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'expense', label: 'Gastos' },
-  { value: 'income', label: 'Ingresos' },
-  { value: 'transfer', label: 'Transf.' },
-];
-
 function MovementsContent() {
+  const insets = useSafeAreaInsets();
   const bottomSpace = useBottomSpace();
-  const [filter, setFilter] = useState<Filter>('all');
-  const [search, setSearch] = useState('');
-  const query = useDeferredValue(search.trim());
-  const feed = useMovementFeed({ type: filter === 'all' ? undefined : filter, search: query || undefined });
-  const sections = groupByDay(feed.data ?? []);
+  const filters = useFeedFilters();
+  const search = useDeferredValue(filters.search);
+  const feed = useMovementFeed(toQuery({ ...filters, search }));
+  const categories = useCategories();
+  const { accounts } = useActiveAccounts();
+  const movements = feed.data ?? [];
+  const sections = groupByDay(movements);
+  const filtered = activeCount(filters) > 0;
+
+  const labels = {
+    type: filters.type ? typeLabels[filters.type] : undefined,
+    category: categories.all.find((category) => category.id === filters.categoryId)?.nombre,
+    account: accounts.find((account) => account.id === filters.accountId)?.nombre,
+  };
+
+  const header = (
+    <View style={styles.header}>
+      <View style={styles.titleRow}>
+        <Text variant="title" accessibilityRole="header">
+          Movimientos
+        </Text>
+        {feed.isSuccess && !feed.hasNextPage && movements.length ? (
+          <Text variant="amount" color={colors.muted} tabular>
+            {formatMoney(periodTotal(movements), { sign: 'always' })}
+          </Text>
+        ) : null}
+      </View>
+      <FeedToolbar filters={filters} labels={labels} />
+    </View>
+  );
+
+  const empty = feed.isPending ? (
+    <LoadingState />
+  ) : feed.error ? (
+    <ErrorState message={errorMessage(feed.error)} onRetry={feed.refetch} />
+  ) : filtered ? (
+    <View style={styles.empty}>
+      <EmptyState icon={icons.filter} title="Nada con esos filtros" message="Prueba con otra categoría o cuenta." />
+      <Button label="Quitar filtros" variant="tonal" size="md" onPress={clearFeedFilters} style={{ alignSelf: 'center', paddingHorizontal: spacing.xl }} />
+    </View>
+  ) : (
+    <EmptyState
+      icon={icons.search}
+      title={search ? 'Sin resultados' : 'Sin movimientos'}
+      message={search ? `Nada coincide con «${search.trim()}».` : 'Lo que registres aquí o en WhatsApp aparece en esta lista.'}
+    />
+  );
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerSearchBarOptions: {
-            placeholder: 'Buscar en la descripción',
-            onChangeText: (event) => setSearch(event.nativeEvent.text),
-            onCancelButtonPress: () => setSearch(''),
-            hideWhenScrolling: false,
-          },
-        }}
-      />
+      <Stack.Screen options={{ headerShown: false }} />
       <SectionList
+        style={[styles.list, Platform.OS === 'android' && { marginTop: insets.top }]}
         contentInsetAdjustmentBehavior="automatic"
-        style={styles.list}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: spacing.xxxl * 2 + bottomSpace }]}
         sections={sections}
         keyExtractor={(item) => String(item.id)}
         stickySectionHeadersEnabled={false}
-        ListHeaderComponent={
-          <View style={styles.filters}>
-            <Segmented options={filters} value={filter} onChange={setFilter} accessibilityLabel="Tipo de movimiento" />
-          </View>
-        }
+        ListHeaderComponent={header}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
-            <Text variant="overline" color={colors.muted}>
-              {section.title.toUpperCase()}
+            <Text variant="footnote" color={colors.muted} style={{ fontFamily: fonts.medium }}>
+              {section.title}
             </Text>
-            <Text variant="caption" color={colors.muted} tabular>
+            <Text variant="footnote" color={colors.muted} tabular style={{ fontFamily: fonts.medium }}>
               {formatMoney(section.total, { sign: 'always' })}
             </Text>
           </View>
@@ -66,15 +101,7 @@ function MovementsContent() {
             <MovementRow movement={item} first={index === 0} onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: String(item.id) } })} />
           </View>
         )}
-        ListEmptyComponent={
-          feed.isPending ? (
-            <LoadingState />
-          ) : feed.error ? (
-            <ErrorState message={errorMessage(feed.error)} onRetry={feed.refetch} />
-          ) : (
-            <EmptyState icon={icons.search} title={query ? 'Sin resultados' : 'Sin movimientos'} message={query ? `Nada coincide con «${query}».` : undefined} />
-          )
-        }
+        ListEmptyComponent={empty}
         onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
         onEndReachedThreshold={0.5}
         ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator style={{ margin: spacing.xl }} color={colors.muted} /> : undefined}
@@ -87,12 +114,14 @@ function MovementsContent() {
 
 const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: spacing.xl },
-  filters: { paddingVertical: spacing.md },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: spacing.xl, paddingBottom: spacing.sm },
+  content: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
+  header: { gap: spacing.lg, paddingBottom: spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: spacing.lg, paddingBottom: spacing.sm },
   item: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   itemFirst: { borderTopWidth: 1, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   itemLast: { borderBottomWidth: 1, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
+  empty: { gap: spacing.md, paddingVertical: spacing.xl },
 });
 
 export default function MovementsScreen() {
