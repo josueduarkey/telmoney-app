@@ -6,7 +6,7 @@ import { colors, radii, spacing, touchTarget } from '../tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'dangerText';
 
 type Props = Omit<PressableProps, 'children'> & {
   label: string;
@@ -20,8 +20,10 @@ type Props = Omit<PressableProps, 'children'> & {
 const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.ink, fg: '#FFFFFF', border: colors.ink },
   secondary: { bg: colors.surface, fg: colors.ink, border: colors.lineStrong },
+  tonal: { bg: colors.surfaceSunken, fg: colors.ink, border: colors.surfaceSunken },
   ghost: { bg: 'transparent', fg: colors.ink, border: 'transparent' },
   danger: { bg: colors.surface, fg: colors.danger, border: colors.lineStrong },
+  dangerText: { bg: 'transparent', fg: colors.danger, border: 'transparent' },
 };
 
 export function Button({ label, variant = 'primary', icon, leading, loading, size = 'lg', disabled, onPress, style, ...rest }: Props) {

@@ -12,11 +12,13 @@ type Props = {
   icon?: IconName;
   iconColor?: string;
   leading?: ReactNode;
+  outline?: boolean;
   accessibilityLabel?: string;
   onPress?: () => void;
 };
 
-export function Chip({ label, selected, icon, iconColor, leading, accessibilityLabel, onPress }: Props) {
+export function Chip({ label, selected, icon, iconColor, leading, outline, accessibilityLabel, onPress }: Props) {
+  const filled = selected && !outline;
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,14 +30,14 @@ export function Chip({ label, selected, icon, iconColor, leading, accessibilityL
       }}
       style={({ pressed }) => [
         styles.chip,
-        selected ? styles.on : styles.off,
+        filled ? styles.on : selected ? styles.outlined : styles.off,
         pressed && { opacity: 0.8 },
       ]}
     >
       {leading}
-      {icon && <Icon name={icon} size={16} color={selected ? '#FFFFFF' : iconColor ?? colors.ink} />}
+      {icon && <Icon name={icon} size={16} color={filled ? '#FFFFFF' : iconColor ?? colors.ink} />}
       {label ? (
-        <Text variant="caption" color={selected ? '#FFFFFF' : colors.ink} style={{ fontFamily: 'Inter_600SemiBold' }}>
+        <Text variant="caption" color={filled ? '#FFFFFF' : colors.ink} style={{ fontFamily: selected ? 'Inter_600SemiBold' : 'Inter_500Medium' }}>
           {label}
         </Text>
       ) : null}
@@ -55,4 +57,5 @@ const styles = StyleSheet.create({
   },
   on: { backgroundColor: colors.ink, borderColor: colors.ink },
   off: { backgroundColor: colors.surface, borderColor: colors.lineStrong },
+  outlined: { backgroundColor: colors.surfaceAlt, borderColor: colors.ink, borderWidth: 2, paddingHorizontal: 13 },
 });

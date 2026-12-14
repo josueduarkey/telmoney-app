@@ -14,6 +14,7 @@ export const colors = {
   danger: '#B42318',
   dangerTint: '#FDECEC',
   accent: '#7C5CE0',
+  transfer: '#2448A8',
   overlay: 'rgba(11,15,13,0.4)',
 } as const;
 
