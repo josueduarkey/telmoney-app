@@ -24,7 +24,7 @@ function periodCaption(period: SpendingPeriod, total: number, today = new Date()
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export function SpendingOverview() {
-  const [period, setPeriod] = useState<SpendingPeriod>('quincena');
+  const [period, setPeriod] = useState<SpendingPeriod>('day');
   const [selected, setSelected] = useState<string | null>(null);
   const range = periodRange(period);
   const movements = useMovementsInRange(range.from, range.to);
