@@ -15,6 +15,8 @@ export { Toggle } from './components/Toggle';
 export { Segmented } from './components/Segmented';
 export type { SegmentedOption } from './components/Segmented.types';
 export { Screen } from './components/Screen';
+export { Donut, type DonutSlice } from './components/Donut';
+export { StatChip } from './components/StatChip';
 export { BottomSpaceContext, useBottomSpace } from './components/BottomSpace';
 export { HeaderButton } from './components/HeaderButton';
 export { ProgressBar } from './components/ProgressBar';
