@@ -17,7 +17,7 @@ export default function AppLayout() {
     if (me.error) console.warn('GET /me', me.error);
   }, [me.error]);
 
-  if (me.isPending || connect.isPending || me.error) {
+  if (!me.data || connect.isPending) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.surface }}>
         {me.error ? (
