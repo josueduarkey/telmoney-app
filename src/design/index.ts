@@ -19,3 +19,5 @@ export { HeaderButton } from './components/HeaderButton';
 export { ProgressBar } from './components/ProgressBar';
 export { Field } from './components/Field';
 export { Feedback } from './components/Feedback';
+export { LogoMark, LogoTile } from './components/Logo';
+export { WhatsAppLogo, WhatsAppTile, whatsappGreen } from './components/WhatsAppLogo';
