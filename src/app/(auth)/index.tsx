@@ -2,7 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, colors, Feedback, Field, icons, Logo, spacing, Text } from '@/design';
+import { Button, colors, Feedback, Field, GoogleLogo, icons, Logo, spacing, Text } from '@/design';
 import { useEmailCode, useGoogleSignIn } from '@/features/auth';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -18,7 +18,7 @@ export default function SignInScreen() {
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.hero}>
             <View style={styles.brand}>
-              <Logo size={40} />
+              <Logo size={36} />
             </View>
             <Text variant="title" accessibilityRole="header">
               {titles[email.step]}
@@ -45,7 +45,7 @@ export default function SignInScreen() {
                 </Text>
                 <View style={styles.line} />
               </View>
-              <Button label="Seguir con Google" variant="secondary" loading={google.busy} onPress={google.signIn} />
+              <Button label="Seguir con Google" variant="secondary" leading={<GoogleLogo />} loading={google.busy} onPress={google.signIn} />
             </View>
           ) : null}
         </ScrollView>
@@ -129,9 +129,9 @@ function CodeStep({ verify, restart, busy }: Flow) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1 },
-  body: { flexGrow: 1, padding: spacing.xxl, gap: spacing.xxl, justifyContent: 'center' },
+  body: { flexGrow: 1, paddingHorizontal: spacing.xxl, paddingTop: spacing.xxxl, paddingBottom: spacing.xxl, gap: spacing.xxxl },
   hero: { gap: spacing.sm },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
+  brand: { marginBottom: spacing.xxxl + spacing.lg },
   footer: { paddingHorizontal: spacing.xxl, paddingBottom: spacing.lg },
   form: { gap: spacing.lg },
   alt: { gap: spacing.lg },
