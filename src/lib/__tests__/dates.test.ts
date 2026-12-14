@@ -1,4 +1,4 @@
-import { dayLabel, parseISODate, quincena, toISODate } from '../dates';
+import { dayLabel, greeting, longDate, parseISODate, periodRange, quincena, toISODate } from '../dates';
 
 describe('dates', () => {
   const today = new Date(2026, 11, 12);
@@ -22,5 +22,29 @@ describe('dates', () => {
     const second = quincena(new Date(2026, 1, 20));
     expect(second.start.getDate()).toBe(16);
     expect(second.end.getDate()).toBe(28);
+  });
+});
+
+describe('longDate', () => {
+  it('writes the weekday, day and month', () => {
+    expect(longDate(new Date(2025, 11, 5))).toBe('Viernes 5 de diciembre');
+  });
+});
+
+describe('greeting', () => {
+  it('follows the time of day', () => {
+    expect(greeting(new Date(2025, 11, 5, 7))).toBe('Buenos días');
+    expect(greeting(new Date(2025, 11, 5, 15))).toBe('Buenas tardes');
+    expect(greeting(new Date(2025, 11, 5, 21))).toBe('Buenas noches');
+    expect(greeting(new Date(2025, 11, 5, 2))).toBe('Buenas noches');
+  });
+});
+
+describe('periodRange', () => {
+  const today = new Date(2025, 11, 20, 10);
+  it('covers today, the quincena or the month up to today', () => {
+    expect(periodRange('day', today)).toEqual({ from: '2025-12-20', to: '2025-12-20' });
+    expect(periodRange('quincena', today)).toEqual({ from: '2025-12-16', to: '2025-12-20' });
+    expect(periodRange('month', today)).toEqual({ from: '2025-12-01', to: '2025-12-20' });
   });
 });

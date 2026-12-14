@@ -34,3 +34,27 @@ export function quincena(today = new Date()) {
   const daysLeft = Math.round((end.getTime() - startOfDay(today).getTime()) / 86_400_000);
   return { start, end, daysLeft, label: `${start.getDate()} al ${end.getDate()} de ${months[m].slice(0, 3)}` };
 }
+
+export function longDate(date = new Date()) {
+  const weekday = weekdays[date.getDay()];
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getDate()} de ${months[date.getMonth()]}`;
+}
+
+export function greeting(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'Buenos días';
+  if (hour >= 12 && hour < 19) return 'Buenas tardes';
+  return 'Buenas noches';
+}
+
+export type SpendingPeriod = 'day' | 'quincena' | 'month';
+
+export function periodRange(period: SpendingPeriod, today = new Date()) {
+  const start =
+    period === 'day'
+      ? startOfDay(today)
+      : period === 'quincena'
+        ? quincena(today).start
+        : new Date(today.getFullYear(), today.getMonth(), 1);
+  return { from: toISODate(start), to: toISODate(today) };
+}
