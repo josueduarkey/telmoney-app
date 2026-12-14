@@ -40,7 +40,7 @@ function BudgetContent() {
         <SubscriptionSection
           items={fixed.data ?? []}
           categoryName={categoryName}
-          onOpen={(item) => router.push({ pathname: '/suscripcion/[id]/index', params: { id: String(item.id) } })}
+          onOpen={(item) => router.push({ pathname: '/suscripcion/[id]', params: { id: String(item.id) } })}
         />
         <ListGroup>
           <ListRow first chevron title="Metas" subtitle="Para qué estás ahorrando" leading={<IconTile icon={icons.target} tone={tones.violet} size={36} />} onPress={() => router.push('/presupuesto/metas')} />
