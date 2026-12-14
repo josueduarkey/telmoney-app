@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 
 import { colors, fonts, spacing, Text } from '@/design';
 import { parseISODate } from '@/lib/dates';
@@ -19,6 +19,11 @@ export function DayBars({ days, selected, onSelect, today }: Props) {
   const max = Math.max(...days.map((day) => day.total), 1);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const revealed = useRef(false);
+  const reveal = (event: LayoutChangeEvent) => {
+    if (revealed.current) return;
+    revealed.current = true;
+    scrollRef.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - spacing.xxxl * 3), animated: false });
+  };
   return (
     <ScrollView ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.row}>
       {days.map(({ day, total }) => {
@@ -32,14 +37,7 @@ export function DayBars({ days, selected, onSelect, today }: Props) {
             accessibilityState={{ selected: on }}
             accessibilityLabel={`Día ${date}: ${future ? 'aún no llega' : formatMoney(total)}`}
             onPress={() => onSelect(day)}
-            onLayout={
-              on && !revealed.current
-                ? (event) => {
-                    revealed.current = true;
-                    scrollRef.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - spacing.xxxl * 3), animated: false });
-                  }
-                : undefined
-            }
+            onLayout={on ? reveal : undefined}
             style={styles.day}
           >
             <View
