@@ -4,6 +4,7 @@ import { Alert, View } from 'react-native';
 import { errorMessage } from '@/core/api/errors';
 import { Card, colors, EmptyState, ErrorState, IconTile, icons, ListGroup, ListRow, LoadingState, Money, Screen, SectionHeader, spacing, Text, tones } from '@/design';
 import { FixedPaymentRow, periodSummary, useFixedPayments, useIncomes, useMarkFixedPaid } from '@/features/budget';
+import { EntryFab } from '@/features/entry';
 import { isExpense, useMovementsInRange } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
 import { quincena, toISODate } from '@/lib/dates';
@@ -101,6 +102,7 @@ export default function BudgetScreen() {
   return (
     <RequireWhatsApp message="Conéctalo para ver tus pagos fijos, metas, deudas y límites.">
       <BudgetContent />
+      <EntryFab />
     </RequireWhatsApp>
   );
 }

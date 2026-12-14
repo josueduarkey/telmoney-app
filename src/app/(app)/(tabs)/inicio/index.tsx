@@ -1,8 +1,9 @@
 import { router, Stack } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
-import { Button, Card, colors, EmptyState, HeaderButton, icons, ListGroup, Money, Screen, SectionHeader, spacing, Text } from '@/design';
+import { Button, Card, colors, EmptyState, icons, ListGroup, Money, Screen, SectionHeader, spacing, Text } from '@/design';
 import { AccountCard, useActiveAccounts } from '@/features/accounts';
+import { EntryFab } from '@/features/entry';
 import { CategoryBreakdown, MovementRow, spendingByCategory, useMovementFeed, useMovementsInRange } from '@/features/movements';
 import { RequireWhatsApp, useMe } from '@/features/session';
 import { monthName, toISODate } from '@/lib/dates';
@@ -31,7 +32,6 @@ function HomeContent() {
       <Stack.Screen
         options={{
           title: name ? `Hola, ${name}` : 'Inicio',
-          headerRight: () => <HeaderButton icon={icons.plus} label="Registrar movimiento" onPress={openEntry} />,
         }}
       />
       <Screen refreshing={me.isRefetching} onRefresh={refresh}>
@@ -125,6 +125,7 @@ export default function HomeScreen() {
   return (
     <RequireWhatsApp message="Conéctalo para ver tu disponible de hoy, tus cuentas y tus últimos gastos.">
       <HomeContent />
+      <EntryFab />
     </RequireWhatsApp>
   );
 }

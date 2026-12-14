@@ -4,7 +4,8 @@ import { ActivityIndicator, SectionList, StyleSheet, View } from 'react-native';
 
 import type { MovementType } from '@/core/api/types';
 import { errorMessage } from '@/core/api/errors';
-import { colors, EmptyState, ErrorState, HeaderButton, icons, LoadingState, Segmented, spacing, Text } from '@/design';
+import { colors, EmptyState, ErrorState, icons, LoadingState, Segmented, spacing, Text } from '@/design';
+import { EntryFab } from '@/features/entry';
 import { groupByDay, MovementRow, useMovementFeed } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
 import { formatMoney } from '@/lib/money';
@@ -29,7 +30,6 @@ function MovementsContent() {
     <>
       <Stack.Screen
         options={{
-          headerRight: () => <HeaderButton icon={icons.plus} label="Registrar movimiento" onPress={() => router.push('/registro')} />,
           headerSearchBarOptions: {
             placeholder: 'Buscar en la descripción',
             onChangeText: (event) => setSearch(event.nativeEvent.text),
@@ -98,6 +98,7 @@ export default function MovementsScreen() {
   return (
     <RequireWhatsApp message="Conéctalo para ver y editar todo lo que registras con el bot.">
       <MovementsContent />
+      <EntryFab />
     </RequireWhatsApp>
   );
 }
