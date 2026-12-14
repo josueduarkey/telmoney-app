@@ -1,5 +1,6 @@
 export const queryKeys = {
   me: ['me'] as const,
+  connectLater: (userId: string | null | undefined) => ['connect-later', userId] as const,
   accounts: ['accounts'] as const,
   categories: ['categories'] as const,
   fixedPayments: ['fixed-payments'] as const,
