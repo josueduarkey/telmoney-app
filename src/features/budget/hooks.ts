@@ -1,13 +1,30 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type { NewIncome } from '@/core/api/types';
+import type { FixedPaymentChanges, NewFixed, NewIncome } from '@/core/api/types';
 import { moneyKeys, queryKeys } from '@/core/query/keys';
 import { useKeyedMutation } from '@/core/query/mutation';
 
-import { createIncome, fetchFixedPayments, fetchIncomes, markFixedPaid } from './api';
+import { createFixed, createIncome, deleteFixed, fetchFixedPayments, fetchIncomes, markFixedPaid, updateFixed } from './api';
 
 export function useFixedPayments() {
   return useQuery({ queryKey: queryKeys.fixedPayments, queryFn: fetchFixedPayments });
+}
+
+export function useFixedPayment(id: number) {
+  const query = useFixedPayments();
+  return { ...query, item: query.data?.find((item) => item.id === id) };
+}
+
+export function useCreateFixed() {
+  return useKeyedMutation((body: NewFixed, key) => createFixed(body, key), moneyKeys);
+}
+
+export function useUpdateFixed() {
+  return useKeyedMutation(({ id, changes }: { id: number; changes: FixedPaymentChanges }, key) => updateFixed(id, changes, key), moneyKeys);
+}
+
+export function useDeleteFixed() {
+  return useKeyedMutation((id: number, key) => deleteFixed(id, key), moneyKeys);
 }
 
 export function useIncomes() {

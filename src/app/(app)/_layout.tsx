@@ -53,6 +53,9 @@ export default function AppLayout() {
         <Stack.Screen name="filtros" options={sheet} />
         <Stack.Screen name="nueva-deuda" options={sheet} />
         <Stack.Screen name="nuevo-limite" options={sheet} />
+        <Stack.Screen name="nueva-suscripcion" options={sheet} />
+        <Stack.Screen name="suscripcion/[id]/index" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
+        <Stack.Screen name="suscripcion/[id]/editar" options={sheet} />
         <Stack.Screen name="bienvenida" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
     </Stack>

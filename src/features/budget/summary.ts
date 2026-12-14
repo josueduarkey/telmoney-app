@@ -19,3 +19,5 @@ export function periodSummary(
   const pendingTotal = pending.reduce((sum, f) => sum + (f.monto ?? 0), 0);
   return { period, income, spent, pending, pendingTotal, free: income - spent - pendingTotal };
 }
+
+export type PeriodSummary = ReturnType<typeof periodSummary>;

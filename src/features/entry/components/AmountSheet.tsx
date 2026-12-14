@@ -17,13 +17,14 @@ type Props = {
   children?: ReactNode;
   canSubmit?: boolean;
   allowZero?: boolean;
+  initialCents?: number;
   busy?: boolean;
   onSubmit: (amount: number) => Promise<unknown>;
   onClose: () => void;
 };
 
-export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit = true, allowZero, busy, onSubmit, onClose }: Props) {
-  const amount = useAmountInput();
+export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit = true, allowZero, initialCents = 0, busy, onSubmit, onClose }: Props) {
+  const amount = useAmountInput(initialCents);
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
