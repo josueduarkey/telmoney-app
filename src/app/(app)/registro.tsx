@@ -5,5 +5,5 @@ import { useCreateMovement } from '@/features/movements';
 
 export default function EntrySheet() {
   const create = useCreateMovement();
-  return <MovementForm title="Registrar" busy={create.isPending} onSubmit={create.run} onClose={() => router.back()} />;
+  return <MovementForm title="¿Qué vas a anotar?" busy={create.isPending} onSubmit={create.run} onClose={() => router.back()} />;
 }

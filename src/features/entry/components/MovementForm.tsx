@@ -5,42 +5,66 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
 import type { Movement, MovementType, NewMovement } from '@/core/api/types';
-import { Button, colors, Feedback, fonts, HeaderButton, icons, radii, Segmented, spacing, Text } from '@/design';
+import { Button, colors, fonts, HeaderButton, icons, radii, Segmented, spacing, Text } from '@/design';
 import { useActiveAccounts } from '@/features/accounts';
 import { useCategories } from '@/features/categories';
 import { toCents } from '@/lib/money';
 
+import { entryError, entryHint } from '../hint';
 import { useAmountInput } from '../hooks/useAmountInput';
 import { useEntryForm } from '../hooks/useEntryForm';
 import { AccountPicker } from './AccountPicker';
 import { AmountDisplay } from './AmountDisplay';
 import { CategoryPicker } from './CategoryPicker';
+import { DateChip } from './DateChip';
 import { Keypad } from './Keypad';
 
-const types: { value: MovementType; label: string }[] = [
-  { value: 'expense', label: 'Gasto' },
-  { value: 'income', label: 'Ingreso' },
-  { value: 'transfer', label: 'Transferencia' },
+const types: { value: MovementType; label: string; color: string }[] = [
+  { value: 'expense', label: 'Gasto', color: colors.ink },
+  { value: 'income', label: 'Ingreso', color: colors.brandDark },
+  { value: 'transfer', label: 'Transferencia', color: colors.transfer },
 ];
+
+const saveLabels: Record<MovementType, string> = {
+  expense: 'Guardar gasto',
+  income: 'Guardar ingreso',
+  transfer: 'Guardar transferencia',
+};
 
 type Props = {
   title: string;
   initial?: Movement;
-  submitLabel?: string;
   busy?: boolean;
   onSubmit: (movement: NewMovement) => Promise<unknown>;
   onClose: () => void;
   onDelete?: () => void;
 };
 
-export function MovementForm({ title, initial, submitLabel = 'Guardar', busy, onSubmit, onClose, onDelete }: Props) {
+export function MovementForm({ title, initial, busy, onSubmit, onClose, onDelete }: Props) {
   const amount = useAmountInput(initial ? toCents(initial.monto ?? 0) : 0);
   const form = useEntryForm(initial);
   const categories = useCategories();
   const { accounts } = useActiveAccounts();
   const [error, setError] = useState<string | null>(null);
 
+  const list = form.type === 'income' ? categories.income : categories.expense;
+  const nameOf = (id: number | null) => accounts.find((account) => account.id === id)?.nombre;
+  const details = {
+    type: form.type,
+    amount: amount.amount,
+    category: list.find((category) => category.id === form.categoryId)?.nombre,
+    account: nameOf(form.accountId),
+    toAccount: nameOf(form.toAccountId),
+  };
+  const hint = error ?? entryHint(details);
+
   const submit = async () => {
+    const invalid = entryError(details);
+    if (invalid) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      setError(invalid);
+      return;
+    }
     setError(null);
     try {
       await onSubmit(form.build(amount.amount));
@@ -51,14 +75,19 @@ export function MovementForm({ title, initial, submitLabel = 'Guardar', busy, on
     }
   };
 
-  const list = form.type === 'income' ? categories.income : categories.expense;
+  const press = (key: Parameters<typeof amount.press>[0]) => {
+    setError(null);
+    amount.press(key);
+  };
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.safe}>
       <View style={styles.header}>
-        <Text variant="heading">{title}</Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          {onDelete ? <HeaderButton icon={icons.trash} label="Borrar" onPress={onDelete} /> : null}
+        <Text variant="heading" accessibilityRole="header">
+          {title}
+        </Text>
+        <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+          {onDelete ? <HeaderButton icon={icons.trash} label="Eliminar" onPress={onDelete} /> : null}
           <HeaderButton icon={icons.close} label="Cerrar" onPress={onClose} />
         </View>
       </View>
@@ -67,42 +96,41 @@ export function MovementForm({ title, initial, submitLabel = 'Guardar', busy, on
         <Segmented options={types} value={form.type} onChange={form.changeType} accessibilityLabel="Tipo de movimiento" />
       </View>
 
-      <AmountDisplay amount={amount.amount} tone={form.type} />
+      <View style={styles.amount}>
+        <AmountDisplay amount={amount.amount} tone={form.type} />
+        <Text variant="caption" color={error ? colors.danger : colors.muted} align="center" accessibilityLiveRegion="polite" style={styles.hint}>
+          {hint}
+        </Text>
+      </View>
 
-      <View style={{ gap: spacing.md }}>
-        {form.type === 'transfer' ? (
-          <>
-            <Text variant="overline" color={colors.muted} style={styles.padded}>
-              DE
-            </Text>
-            <AccountPicker accounts={accounts} value={form.accountId} onChange={form.setAccountId} />
-            <Text variant="overline" color={colors.muted} style={styles.padded}>
-              A
-            </Text>
-            <AccountPicker accounts={accounts} value={form.toAccountId} onChange={form.setToAccountId} exclude={form.accountId} />
-          </>
-        ) : (
-          <>
-            <CategoryPicker categories={list} value={form.categoryId} onChange={form.setCategoryId} />
-            <AccountPicker accounts={accounts} value={form.accountId} onChange={form.setAccountId} />
-          </>
-        )}
-        <View style={styles.padded}>
-          <TextInput
-            value={form.description}
-            onChangeText={form.setDescription}
-            placeholder="Descripción (opcional)"
-            placeholderTextColor={colors.faint}
-            maxLength={80}
-            style={styles.note}
-          />
-        </View>
+      {form.type === 'transfer' ? (
+        <>
+          <AccountPicker label="Desde" accounts={accounts} value={form.accountId} onChange={form.setAccountId} />
+          <AccountPicker label="Hacia" accounts={accounts} value={form.toAccountId} onChange={form.setToAccountId} exclude={form.accountId} />
+        </>
+      ) : (
+        <>
+          <CategoryPicker categories={list} value={form.categoryId} onChange={form.setCategoryId} />
+          <AccountPicker accounts={accounts} value={form.accountId} onChange={form.setAccountId} />
+        </>
+      )}
+
+      <View style={[styles.padded, styles.extras]}>
+        <DateChip value={form.date} onChange={form.setDate} />
+        <TextInput
+          value={form.description}
+          onChangeText={form.setDescription}
+          placeholder="Nota (opcional)"
+          placeholderTextColor={colors.faint}
+          accessibilityLabel="Nota"
+          maxLength={80}
+          style={styles.note}
+        />
       </View>
 
       <View style={[styles.padded, styles.bottom]}>
-        {error ? <Feedback message={error} /> : null}
-        <Keypad onPress={amount.press} />
-        <Button label={submitLabel} loading={busy} disabled={!form.canSave(amount.amount)} onPress={submit} />
+        <Keypad onPress={press} />
+        <Button label={saveLabels[form.type]} loading={busy} onPress={submit} />
       </View>
     </SafeAreaView>
   );
@@ -114,15 +142,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
+    paddingLeft: spacing.xl,
+    paddingRight: spacing.md,
+    paddingTop: spacing.lg,
   },
   padded: { paddingHorizontal: spacing.xl },
+  amount: { alignItems: 'center', gap: spacing.xs },
+  hint: { minHeight: 18, paddingHorizontal: spacing.xl },
+  extras: { flexDirection: 'row', gap: spacing.sm },
   note: {
+    flex: 1,
+    minWidth: 0,
     height: 44,
     borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.line,
     backgroundColor: colors.surfaceAlt,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     fontFamily: fonts.regular,
     fontSize: 15,
     color: colors.ink,

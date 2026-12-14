@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, fonts, Icon, icons, radii, spacing, Text } from '@/design';
+import { colors, fonts, Icon, icons, radii, Text } from '@/design';
 
 import type { KeypadKey } from '../hooks/useAmountInput';
 
@@ -29,7 +29,7 @@ export function Keypad({ onPress }: { onPress: (key: KeypadKey) => void }) {
               style={({ pressed }) => [styles.key, pressed && { backgroundColor: colors.surfaceSunken }]}
             >
               {key === 'delete' ? (
-                <Icon name={icons.delete} size={24} />
+                <Icon name={icons.delete} size={22} />
               ) : (
                 <Text style={styles.digit}>{key}</Text>
               )}
@@ -42,8 +42,8 @@ export function Keypad({ onPress }: { onPress: (key: KeypadKey) => void }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  key: { flex: 1, height: 56, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' },
-  digit: { fontFamily: fonts.displaySemibold, fontSize: 26, color: colors.ink },
+  grid: { gap: 6 },
+  row: { flexDirection: 'row', gap: 6 },
+  key: { flex: 1, height: 46, borderRadius: radii.md, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  digit: { fontFamily: fonts.displaySemibold, fontSize: 22, color: colors.ink },
 });

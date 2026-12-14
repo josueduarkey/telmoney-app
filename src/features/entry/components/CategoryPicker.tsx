@@ -1,13 +1,13 @@
-import { ScrollView } from 'react-native';
-
 import type { Category } from '@/core/api/types';
-import { categoryLabel, categoryStyle, Chip, spacing } from '@/design';
+import { categoryLabel, categoryStyle, Chip } from '@/design';
+
+import { PickerRow } from './PickerRow';
 
 type Props = { categories: Category[]; value: number | null; onChange: (id: number) => void };
 
 export function CategoryPicker({ categories, value, onChange }: Props) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.xl }}>
+    <PickerRow>
       {categories.map((category) => {
         const style = categoryStyle(category.nombre);
         return (
@@ -21,6 +21,6 @@ export function CategoryPicker({ categories, value, onChange }: Props) {
           />
         );
       })}
-    </ScrollView>
+    </PickerRow>
   );
 }
