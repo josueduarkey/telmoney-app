@@ -4,7 +4,6 @@ import { router, Stack } from 'expo-router';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { formatMoney } from '@/lib/money';
-import { comingLater } from '@/lib/later';
 import {
   colors,
   fonts,
@@ -35,12 +34,16 @@ import {
   useDailyNumberModule,
   useHideBalances,
   useMe,
+  useNightModule,
   useProfileSettings,
+  useSimulatorModule,
   useUnlinkWhatsApp,
 } from '@/features/session';
 
 export default function ProfileScreen() {
   const [dailyNumber, setDailyNumber] = useDailyNumberModule();
+  const [simulator, setSimulator] = useSimulatorModule();
+  const [night, setNight] = useNightModule();
   const [hidden] = useHideBalances();
   const { signOut } = useAuth();
   const { user } = useUser();
@@ -237,17 +240,17 @@ export default function ProfileScreen() {
             />
             <ListRow
               title="Simulador de compras"
-              subtitle="Viene después"
-              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Simulador de compras')} />}
+              subtitle="¿Me alcanza para esto?"
+              trailing={<Toggle value={simulator} onValueChange={setSimulator} />}
             />
             <ListRow
               title="Noche financiera"
-              subtitle="Viene después"
-              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Noche financiera')} />}
+              subtitle="Tu puntaje del día"
+              trailing={<Toggle value={night} onValueChange={setNight} />}
             />
           </ListGroup>
           <Text variant="footnote" color={colors.muted}>
-            Número del día ya puedes usarlo. Simulador y Noche financiera vienen después.
+            Lo que actives aparece en Inicio.
           </Text>
         </View>
 

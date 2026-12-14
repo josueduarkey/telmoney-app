@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 
 import { queryKeys } from '@/core/query/keys';
 
-type Preference = 'hide-balances' | 'module-numero';
+type Preference = 'hide-balances' | 'module-numero' | 'module-simulador' | 'module-noche';
 
 const storageKey = (name: Preference, userId: string) => `${name}-${userId}`;
 
@@ -34,3 +34,7 @@ export function useDevicePreference(name: Preference, fallback = false) {
 export const useHideBalances = () => useDevicePreference('hide-balances');
 
 export const useDailyNumberModule = () => useDevicePreference('module-numero');
+
+export const useSimulatorModule = () => useDevicePreference('module-simulador');
+
+export const useNightModule = () => useDevicePreference('module-noche');

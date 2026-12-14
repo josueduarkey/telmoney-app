@@ -1,6 +1,8 @@
 export const queryKeys = {
   me: ['me'] as const,
   profileSettings: ['profile-settings'] as const,
+  available: ['available'] as const,
+  score: ['score'] as const,
   connectLater: (userId: string | null | undefined) => ['connect-later', userId] as const,
   preference: (name: string, userId: string | null | undefined) => ['preference', name, userId] as const,
   accounts: ['accounts'] as const,
@@ -25,5 +27,7 @@ export const moneyKeys = [
   queryKeys.debts,
   queryKeys.limits,
   queryKeys.summaryRoot,
+  queryKeys.available,
+  queryKeys.score,
   queryKeys.me,
 ];

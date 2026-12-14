@@ -5,9 +5,9 @@ import { errorMessage } from '@/core/api/errors';
 import { Button, Card, colors, EmptyState, ErrorState, icons, ListGroup, LoadingState, Screen, SectionHeader, spacing, Text } from '@/design';
 import { accountsTotal, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { EntryFab } from '@/features/entry';
-import { AccountsStrip, BalanceSummary, DailyNumberStrip, HomeHeader, SpendingOverview } from '@/features/home';
+import { AccountsStrip, BalanceSummary, DailyNumberStrip, HomeHeader, ModuleLinks, SpendingOverview } from '@/features/home';
 import { MovementRow, useMovementFeed, useRefreshMovements } from '@/features/movements';
-import { RequireWhatsApp, useDailyNumberModule, useHideBalances, useMe } from '@/features/session';
+import { RequireWhatsApp, useDailyNumberModule, useHideBalances, useMe, useNightModule, useSimulatorModule } from '@/features/session';
 
 const RECENT_COUNT = 3;
 
@@ -20,6 +20,8 @@ function HomeContent() {
   const refreshMovements = useRefreshMovements();
   const [hidden, setHidden] = useHideBalances();
   const [dailyNumber] = useDailyNumberModule();
+  const [simulator] = useSimulatorModule();
+  const [night] = useNightModule();
   const profile = me.data?.vinculado ? me.data : null;
 
   const refresh = () => Promise.all([me.refetch(), accounts.refetch(), refreshMovements()]);
@@ -90,6 +92,7 @@ function HomeContent() {
         </View>
 
         {dailyNumber && profile?.hoy ? <DailyNumberStrip today={profile.hoy} /> : null}
+        <ModuleLinks simulator={simulator} night={night} />
       </Screen>
     </>
   );
