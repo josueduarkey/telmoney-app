@@ -1,4 +1,4 @@
-export type SegmentedOption<T extends string> = { value: T; label: string };
+export type SegmentedOption<T extends string> = { value: T; label: string; color?: string };
 
 export type SegmentedProps<T extends string> = {
   options: SegmentedOption<T>[];
