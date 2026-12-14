@@ -4,7 +4,7 @@ import { ActivityIndicator, SectionList, StyleSheet, View } from 'react-native';
 
 import type { MovementType } from '@/core/api/types';
 import { errorMessage } from '@/core/api/errors';
-import { colors, EmptyState, ErrorState, icons, LoadingState, Segmented, spacing, Text } from '@/design';
+import { colors, EmptyState, ErrorState, icons, LoadingState, Segmented, spacing, Text, useBottomSpace } from '@/design';
 import { EntryFab } from '@/features/entry';
 import { groupByDay, MovementRow, useMovementFeed } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
@@ -20,6 +20,7 @@ const filters: { value: Filter; label: string }[] = [
 ];
 
 function MovementsContent() {
+  const bottomSpace = useBottomSpace();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const query = useDeferredValue(search.trim());
@@ -41,7 +42,7 @@ function MovementsContent() {
       <SectionList
         contentInsetAdjustmentBehavior="automatic"
         style={styles.list}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: spacing.xxxl * 2 + bottomSpace }]}
         sections={sections}
         keyExtractor={(item) => String(item.id)}
         stickySectionHeadersEnabled={false}
@@ -86,7 +87,7 @@ function MovementsContent() {
 
 const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl * 2 },
+  content: { paddingHorizontal: spacing.xl },
   filters: { paddingVertical: spacing.md },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: spacing.xl, paddingBottom: spacing.sm },
   item: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line, overflow: 'hidden' },

@@ -1,33 +1,28 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
+import type { ColorValue } from 'react-native';
 
-import { colors } from '@/design';
+import { FloatingTabBar, TAB_BAR_HEIGHT, useTabBarBottom } from '@/core/navigation/FloatingTabBar';
+import { BottomSpaceContext, colors, Icon, icons, type IconName } from '@/design';
+
+function TabIcon({ name, color }: { name: IconName; color: ColorValue }) {
+  return <Icon name={name} size={24} color={String(color)} />;
+}
+
+const tabIcon = (name: IconName) => ({ color }: { color: ColorValue }) => TabIcon({ name, color });
 
 export default function TabsLayout() {
+  const bottom = useTabBarBottom();
   return (
-    <NativeTabs
-      tintColor={colors.ink}
-      iconColor={colors.faint}
-      backgroundColor={colors.surface}
-      indicatorColor={colors.brandTint}
-      minimizeBehavior="onScrollDown"
-      labelVisibilityMode="unlabeled"
-    >
-      <NativeTabs.Trigger name="inicio">
-        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
-        <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="movimientos">
-        <NativeTabs.Trigger.Icon sf="list.bullet" md="list" />
-        <NativeTabs.Trigger.Label>Movimientos</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="presupuesto">
-        <NativeTabs.Trigger.Icon sf={{ default: 'wallet.bifold', selected: 'wallet.bifold.fill' }} md="account_balance_wallet" />
-        <NativeTabs.Trigger.Label>Presupuesto</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="perfil">
-        <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} md="account_circle" />
-        <NativeTabs.Trigger.Label>Perfil</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <BottomSpaceContext.Provider value={bottom + TAB_BAR_HEIGHT}>
+      <Tabs
+        tabBar={(props) => <FloatingTabBar {...props} />}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.surface } }}
+      >
+        <Tabs.Screen name="inicio" options={{ title: 'Inicio', tabBarIcon: tabIcon(icons.home) }} />
+        <Tabs.Screen name="movimientos" options={{ title: 'Movimientos', tabBarIcon: tabIcon(icons.list) }} />
+        <Tabs.Screen name="presupuesto" options={{ title: 'Presupuesto', tabBarIcon: tabIcon(icons.wallet) }} />
+        <Tabs.Screen name="perfil" options={{ title: 'Perfil', tabBarIcon: tabIcon(icons.person) }} />
+      </Tabs>
+    </BottomSpaceContext.Provider>
   );
 }
