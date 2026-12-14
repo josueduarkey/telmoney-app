@@ -16,12 +16,13 @@ type Props = {
   submitLabel: string;
   children?: ReactNode;
   canSubmit?: boolean;
+  allowZero?: boolean;
   busy?: boolean;
   onSubmit: (amount: number) => Promise<unknown>;
   onClose: () => void;
 };
 
-export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit = true, busy, onSubmit, onClose }: Props) {
+export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit = true, allowZero, busy, onSubmit, onClose }: Props) {
   const amount = useAmountInput();
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +57,7 @@ export function AmountSheet({ title, subtitle, submitLabel, children, canSubmit 
       <View style={styles.bottom}>
         {error ? <Feedback message={error} /> : null}
         <Keypad onPress={amount.press} />
-        <Button label={submitLabel} loading={busy} disabled={!canSubmit || amount.cents === 0} onPress={submit} />
+        <Button label={submitLabel} loading={busy} disabled={!canSubmit || (!allowZero && amount.cents === 0)} onPress={submit} />
       </View>
     </SafeAreaView>
   );

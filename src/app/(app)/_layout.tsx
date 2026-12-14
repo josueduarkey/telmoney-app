@@ -48,6 +48,7 @@ export default function AppLayout() {
         <Stack.Screen name="movimiento/[id]" options={sheet} />
         <Stack.Screen name="abono" options={sheet} />
         <Stack.Screen name="nueva-meta" options={sheet} />
+        <Stack.Screen name="nueva-cuenta" options={sheet} />
         <Stack.Screen name="nueva-deuda" options={sheet} />
         <Stack.Screen name="nuevo-limite" options={sheet} />
         <Stack.Screen name="bienvenida" options={{ presentation: 'fullScreenModal' }} />
