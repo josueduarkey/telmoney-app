@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, type LayoutChangeEvent } from 'react-native';
 
 import { colors, radii, spacing } from '../tokens';
 import { Icon, type IconName } from './Icon';
@@ -15,13 +15,15 @@ type Props = {
   outline?: boolean;
   accessibilityLabel?: string;
   onPress?: () => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-export function Chip({ label, selected, icon, iconColor, leading, outline, accessibilityLabel, onPress }: Props) {
+export function Chip({ label, selected, icon, iconColor, leading, outline, accessibilityLabel, onPress, onLayout }: Props) {
   const filled = selected && !outline;
   return (
     <Pressable
       accessibilityRole="button"
+      onLayout={onLayout}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       onPress={() => {
