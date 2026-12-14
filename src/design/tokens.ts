@@ -48,6 +48,7 @@ export const fonts = {
 } as const;
 
 export const typography = {
+  display: { fontFamily: fonts.displayBold, fontSize: 48, lineHeight: 52, letterSpacing: -2.2 },
   hero: { fontFamily: fonts.displayBold, fontSize: 38, lineHeight: 42, letterSpacing: -1.5 },
   title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.8 },
   heading: { fontFamily: fonts.displaySemibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },

@@ -33,4 +33,7 @@ export const icons = {
   transfer: icon('arrow.left.arrow.right', 'swap_horiz'),
   warning: icon('exclamationmark.circle', 'error'),
   signOut: icon('rectangle.portrait.and.arrow.right', 'logout'),
+  eye: icon('eye', 'visibility'),
+  eyeOff: icon('eye.slash', 'visibility_off'),
+  sparkle: icon('sun.max', 'light_mode'),
 } satisfies Record<string, IconName>;

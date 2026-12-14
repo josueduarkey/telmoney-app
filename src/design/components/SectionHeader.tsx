@@ -18,8 +18,8 @@ export function SectionHeader({ title, action, overline }: Props) {
         </Text>
       )}
       {action && (
-        <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12}>
-          <Text variant="caption" color={colors.brandDark} style={{ fontFamily: 'Inter_600SemiBold' }}>
+        <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text variant="caption" color={colors.ink} style={{ fontFamily: 'Inter_600SemiBold' }}>
             {action.label}
           </Text>
         </Pressable>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, type ScrollViewProps } from 'react-native';
+import { Platform, RefreshControl, ScrollView, View, type ScrollViewProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '../tokens';
 import { useBottomSpace } from './BottomSpace';
@@ -8,11 +9,13 @@ type Props = ScrollViewProps & {
   children: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
+  headerless?: boolean;
 };
 
-export function Screen({ children, refreshing = false, onRefresh, contentContainerStyle, ...rest }: Props) {
+export function Screen({ children, refreshing = false, onRefresh, contentContainerStyle, headerless, ...rest }: Props) {
   const bottomSpace = useBottomSpace();
-  return (
+  const insets = useSafeAreaInsets();
+  const scroll = (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
@@ -24,4 +27,6 @@ export function Screen({ children, refreshing = false, onRefresh, contentContain
       {children}
     </ScrollView>
   );
+  if (!headerless || Platform.OS === 'ios') return scroll;
+  return <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.surface }}>{scroll}</View>;
 }
