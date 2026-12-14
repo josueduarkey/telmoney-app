@@ -1,11 +1,11 @@
-import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Account } from '@/core/api/types';
 import { colors, Icon, Money, radii, spacing, Text } from '@/design';
 
-import { bankLogo, isJustTheBank, type BankLogo } from '../logos';
+import { bankLogo, isJustTheBank } from '../logos';
 import { accountIcon, isCreditCard } from '../presentation';
+import { BankMark } from './BankMark';
 
 type Props = { account: Account; hidden?: boolean; onPress?: () => void };
 
@@ -29,19 +29,12 @@ export function AccountCard({ account, hidden, onPress }: Props) {
 }
 
 const LOGO_MAX_HEIGHT = 28;
-const LOGO_MAX_WIDTH = 120;
-
-function Logo({ logo }: { logo: BankLogo }) {
-  const height = Math.min(LOGO_MAX_HEIGHT, LOGO_MAX_WIDTH / logo.ratio);
-  return <Image source={logo.source} tintColor={colors.ink} contentFit="contain" style={{ width: height * logo.ratio, height }} />;
-}
 
 function AccountHead({ account }: { account: Account }) {
-  const logo = bankLogo(account.nombre);
-  if (logo) {
+  if (bankLogo(account.nombre)) {
     return (
       <View style={styles.logoHead}>
-        <Logo logo={logo} />
+        <BankMark account={account} height={LOGO_MAX_HEIGHT} />
         {isJustTheBank(account.nombre) ? null : (
           <Text variant="caption" color={colors.muted} numberOfLines={1}>
             {account.nombre}
