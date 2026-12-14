@@ -6,6 +6,7 @@ import type { MovementType } from '@/core/api/types';
 import { errorMessage } from '@/core/api/errors';
 import { colors, EmptyState, ErrorState, HeaderButton, icons, LoadingState, Segmented, spacing, Text } from '@/design';
 import { groupByDay, MovementRow, useMovementFeed } from '@/features/movements';
+import { RequireWhatsApp } from '@/features/session';
 import { formatMoney } from '@/lib/money';
 
 type Filter = 'all' | MovementType;
@@ -17,7 +18,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: 'transfer', label: 'Transf.' },
 ];
 
-export default function MovementsScreen() {
+function MovementsContent() {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const query = useDeferredValue(search.trim());
@@ -92,3 +93,11 @@ const styles = StyleSheet.create({
   itemFirst: { borderTopWidth: 1, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   itemLast: { borderBottomWidth: 1, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
 });
+
+export default function MovementsScreen() {
+  return (
+    <RequireWhatsApp message="Conéctalo para ver y editar todo lo que registras con el bot.">
+      <MovementsContent />
+    </RequireWhatsApp>
+  );
+}

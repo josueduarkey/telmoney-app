@@ -2,8 +2,8 @@ import { useAuth, useUser } from '@clerk/expo';
 import Constants from 'expo-constants';
 import { Alert, View } from 'react-native';
 
-import { Card, colors, Icon, IconTile, icons, ListGroup, ListRow, Screen, SectionHeader, spacing, Text, tones } from '@/design';
-import { useMe, useUnlinkWhatsApp } from '@/features/session';
+import { Card, colors, Icon, IconTile, icons, ListGroup, ListRow, Screen, SectionHeader, spacing, Text, tones, WhatsAppTile } from '@/design';
+import { ConnectWhatsAppCard, useMe, useUnlinkWhatsApp } from '@/features/session';
 import { parseISODate } from '@/lib/dates';
 
 const planNames: Record<string, string> = { gratis: 'Gratis', starter: 'Starter', pro: 'Pro' };
@@ -56,27 +56,31 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
-      <View style={{ gap: spacing.md }}>
-        <SectionHeader title="Cuenta" overline />
-        <ListGroup>
-          <ListRow
-            first
-            title={`Plan ${plan?.nivel ? planNames[plan.nivel] ?? plan.nivel : 'vencido'}`}
-            subtitle={until ? `${plan?.pagado_hasta ? 'Pagado hasta' : 'Prueba hasta'} el ${until}` : undefined}
-            leading={<IconTile icon={icons.card} tone={tones.violet} size={36} />}
-          />
-          <ListRow
-            title="WhatsApp"
-            subtitle={profile?.usuario.whatsapp ? `+${profile.usuario.whatsapp}` : 'Conectado'}
-            leading={<IconTile icon={icons.chat} tone={tones.green} size={36} />}
-            trailing={
-              <Text variant="caption" color={colors.danger} onPress={confirmUnlink} suppressHighlighting>
-                Desconectar
-              </Text>
-            }
-          />
-        </ListGroup>
-      </View>
+      {profile ? (
+        <View style={{ gap: spacing.md }}>
+          <SectionHeader title="Cuenta" overline />
+          <ListGroup>
+            <ListRow
+              first
+              title={`Plan ${plan?.nivel ? planNames[plan.nivel] ?? plan.nivel : 'vencido'}`}
+              subtitle={until ? `${plan?.pagado_hasta ? 'Pagado hasta' : 'Prueba hasta'} el ${until}` : undefined}
+              leading={<IconTile icon={icons.card} tone={tones.violet} size={36} />}
+            />
+            <ListRow
+              title="WhatsApp"
+              subtitle={profile?.usuario.whatsapp ? `+${profile.usuario.whatsapp}` : 'Conectado'}
+              leading={<WhatsAppTile size={36} />}
+              trailing={
+                <Text variant="caption" color={colors.danger} onPress={confirmUnlink} suppressHighlighting>
+                  Desconectar
+                </Text>
+              }
+            />
+          </ListGroup>
+        </View>
+      ) : (
+        <ConnectWhatsAppCard message="Así la app muestra lo que registras con el bot." />
+      )}
 
       <ListGroup>
         <ListRow

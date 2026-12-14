@@ -5,6 +5,7 @@ import { errorMessage } from '@/core/api/errors';
 import { Card, colors, EmptyState, ErrorState, IconTile, icons, ListGroup, ListRow, LoadingState, Money, Screen, SectionHeader, spacing, Text, tones } from '@/design';
 import { FixedPaymentRow, periodSummary, useFixedPayments, useIncomes, useMarkFixedPaid } from '@/features/budget';
 import { isExpense, useMovementsInRange } from '@/features/movements';
+import { RequireWhatsApp } from '@/features/session';
 import { quincena, toISODate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
@@ -21,7 +22,7 @@ function Line({ label, amount, sign }: { label: string; amount: number; sign: '+
   );
 }
 
-export default function BudgetScreen() {
+function BudgetContent() {
   const period = quincena();
   const fixed = useFixedPayments();
   const incomes = useIncomes();
@@ -93,5 +94,13 @@ export default function BudgetScreen() {
         )}
       </View>
     </Screen>
+  );
+}
+
+export default function BudgetScreen() {
+  return (
+    <RequireWhatsApp message="Conéctalo para ver tus pagos fijos, metas, deudas y límites.">
+      <BudgetContent />
+    </RequireWhatsApp>
   );
 }

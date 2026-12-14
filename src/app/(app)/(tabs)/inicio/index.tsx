@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { Button, Card, colors, EmptyState, HeaderButton, icons, ListGroup, Money, Screen, SectionHeader, spacing, Text } from '@/design';
 import { AccountCard, useActiveAccounts } from '@/features/accounts';
 import { CategoryBreakdown, MovementRow, spendingByCategory, useMovementFeed, useMovementsInRange } from '@/features/movements';
-import { useMe } from '@/features/session';
+import { RequireWhatsApp, useMe } from '@/features/session';
 import { monthName, toISODate } from '@/lib/dates';
 
 const openEntry = () => router.push('/registro');
@@ -13,7 +13,7 @@ function monthRange(today = new Date()) {
   return { from: toISODate(new Date(today.getFullYear(), today.getMonth(), 1)), to: toISODate(today) };
 }
 
-export default function HomeScreen() {
+function HomeContent() {
   const me = useMe();
   const accounts = useActiveAccounts();
   const range = monthRange();
@@ -118,5 +118,13 @@ export default function HomeScreen() {
         </View>
       </Screen>
     </>
+  );
+}
+
+export default function HomeScreen() {
+  return (
+    <RequireWhatsApp message="Conéctalo para ver tu disponible de hoy, tus cuentas y tus últimos gastos.">
+      <HomeContent />
+    </RequireWhatsApp>
   );
 }

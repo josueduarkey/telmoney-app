@@ -6,17 +6,18 @@ import { View } from 'react-native';
 import { errorMessage, isUnauthorized } from '@/core/api/errors';
 import { sheetOptions as sheet } from '@/core/navigation/options';
 import { Button, colors, ErrorState, LoadingState, spacing } from '@/design';
-import { useMe } from '@/features/session';
+import { useConnectLater, useMe } from '@/features/session';
 
 export default function AppLayout() {
   const me = useMe();
+  const connect = useConnectLater();
   const { signOut } = useAuth();
 
   useEffect(() => {
     if (me.error) console.warn('GET /me', me.error);
   }, [me.error]);
 
-  if (me.isPending || me.error) {
+  if (me.isPending || connect.isPending || me.error) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.surface }}>
         {me.error ? (
@@ -38,8 +39,11 @@ export default function AppLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
+      <Stack.Protected guard={!linked && !connect.later}>
+        <Stack.Screen name="conectar" />
+      </Stack.Protected>
+      <Stack.Screen name="(tabs)" />
       <Stack.Protected guard={linked}>
-        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="registro" options={sheet} />
         <Stack.Screen name="movimiento/[id]" options={sheet} />
         <Stack.Screen name="abono" options={sheet} />
@@ -47,9 +51,6 @@ export default function AppLayout() {
         <Stack.Screen name="nueva-deuda" options={sheet} />
         <Stack.Screen name="nuevo-limite" options={sheet} />
         <Stack.Screen name="bienvenida" options={{ presentation: 'fullScreenModal' }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!linked}>
-        <Stack.Screen name="conectar" />
       </Stack.Protected>
     </Stack>
   );
