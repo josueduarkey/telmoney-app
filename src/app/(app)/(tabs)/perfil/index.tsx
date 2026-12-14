@@ -2,8 +2,8 @@ import { useAuth, useUser } from '@clerk/expo';
 import Constants from 'expo-constants';
 import { Alert, View } from 'react-native';
 
-import { Card, colors, Icon, IconTile, icons, ListGroup, ListRow, Screen, SectionHeader, spacing, Text, tones, WhatsAppTile } from '@/design';
-import { ConnectWhatsAppCard, useMe, useUnlinkWhatsApp } from '@/features/session';
+import { Card, colors, Icon, IconTile, icons, ListGroup, ListRow, Screen, SectionHeader, spacing, Text, Toggle, tones, WhatsAppTile } from '@/design';
+import { ConnectWhatsAppCard, useDailyNumberModule, useMe, useUnlinkWhatsApp } from '@/features/session';
 import { parseISODate } from '@/lib/dates';
 import { formatPhone } from '@/lib/phone';
 
@@ -15,6 +15,7 @@ function formatDate(value: string | null | undefined) {
 }
 
 export default function ProfileScreen() {
+  const [dailyNumber, setDailyNumber] = useDailyNumberModule();
   const { signOut } = useAuth();
   const { user } = useUser();
   const me = useMe();
@@ -82,6 +83,19 @@ export default function ProfileScreen() {
       ) : (
         <ConnectWhatsAppCard message="Así la app muestra lo que registras con el bot." />
       )}
+
+      <View style={{ gap: spacing.md }}>
+        <SectionHeader title="Módulos" overline />
+        <ListGroup>
+          <ListRow
+            first
+            title="Número del día"
+            subtitle="Cuánto puedes gastar hoy, en Inicio"
+            leading={<IconTile icon={icons.sparkle} tone={tones.yellow} size={36} />}
+            trailing={<Toggle value={dailyNumber} onValueChange={setDailyNumber} />}
+          />
+        </ListGroup>
+      </View>
 
       <ListGroup>
         <ListRow
