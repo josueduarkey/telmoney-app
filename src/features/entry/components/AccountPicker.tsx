@@ -2,7 +2,7 @@ import type { Account } from '@/core/api/types';
 import { Chip } from '@/design';
 import { BankMark, bankLogo, isJustTheBank } from '@/features/accounts';
 
-import { PickerRow } from './PickerRow';
+import { PickerRow, useRevealSelected } from './PickerRow';
 
 type Props = {
   accounts: Account[];
@@ -13,8 +13,9 @@ type Props = {
 };
 
 export function AccountPicker({ accounts, value, onChange, exclude, label }: Props) {
+  const { scrollRef, reveal } = useRevealSelected();
   return (
-    <PickerRow label={label}>
+    <PickerRow label={label} scrollRef={scrollRef}>
       {accounts
         .filter((account) => account.id !== exclude)
         .map((account) => (
@@ -25,6 +26,7 @@ export function AccountPicker({ accounts, value, onChange, exclude, label }: Pro
             accessibilityLabel={account.nombre}
             leading={<BankMark account={account} height={bankLogo(account.nombre) ? 20 : 16} maxWidth={96} />}
             selected={account.id === value}
+            onLayout={account.id === value ? reveal : undefined}
             onPress={() => onChange(account.id)}
           />
         ))}

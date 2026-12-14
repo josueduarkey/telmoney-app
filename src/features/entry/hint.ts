@@ -10,7 +10,7 @@ type HintInput = {
 
 export function entryHint({ type, amount, category, account, toAccount }: HintInput) {
   if (type === 'transfer') {
-    if (!account || !toAccount) return 'Elige de qué cuenta a cuál · Telmoney no mueve dinero';
+    if (!account || !toAccount) return 'Elige las cuentas · Telmoney no mueve dinero';
     return `De ${account} a ${toAccount} · Telmoney no mueve dinero`;
   }
   if (amount <= 0) return '';
