@@ -4,7 +4,14 @@ import { colors } from '@/design';
 
 export default function TabsLayout() {
   return (
-    <NativeTabs tintColor={colors.ink} minimizeBehavior="onScrollDown" labelVisibilityMode="selected">
+    <NativeTabs
+      tintColor={colors.ink}
+      iconColor={colors.faint}
+      backgroundColor={colors.surface}
+      indicatorColor={colors.brandTint}
+      minimizeBehavior="onScrollDown"
+      labelVisibilityMode="unlabeled"
+    >
       <NativeTabs.Trigger name="inicio">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
