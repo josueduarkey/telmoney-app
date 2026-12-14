@@ -25,8 +25,12 @@ export type Me = { vinculado: false } | LinkedProfile;
 
 export type PaymentAlerts = { activo: boolean; dias: number[] };
 
-export type ProfileSettings = { nombre: string | null; avisos_pagos: PaymentAlerts };
+/** The day and the hour come from the plan; only `whatsapp` can be changed. */
+export type WeeklyReportSettings = { whatsapp: boolean; dia: 'lunes' | 'domingo'; hora: string };
 
-export type ProfileChanges = { nombre?: string; avisos_pagos?: Partial<PaymentAlerts> };
+/** `reporte_semanal` is missing while the server does not deliver the report yet. */
+export type ProfileSettings = { nombre: string | null; avisos_pagos: PaymentAlerts; reporte_semanal?: WeeklyReportSettings };
+
+export type ProfileChanges = { nombre?: string; avisos_pagos?: Partial<PaymentAlerts>; reporte_semanal?: { whatsapp: boolean } };
 
 export type LinkCode = { codigo: string; mensaje: string; expira: string };

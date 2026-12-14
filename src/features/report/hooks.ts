@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { queryKeys } from '@/core/query/keys';
+import { useKeyedMutation } from '@/core/query/mutation';
 
-import { fetchSummary } from './api';
+import { fetchSummary, sendTestReport } from './api';
 import { weeklyReport } from './weekly';
 
 export function useWeeklyReport() {
@@ -16,4 +17,8 @@ export function useWeeklyReport() {
     isRefetching: twoWeeks.isRefetching || lastWeek.isRefetching,
     refetch: () => Promise.all([twoWeeks.refetch(), lastWeek.refetch()]),
   };
+}
+
+export function useSendTestReport() {
+  return useKeyedMutation((_: null, key) => sendTestReport(key), []);
 }
