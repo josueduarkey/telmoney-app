@@ -41,8 +41,10 @@ export const fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
+  displayMedium: 'PlusJakartaSans_500Medium',
   displaySemibold: 'PlusJakartaSans_600SemiBold',
   displayBold: 'PlusJakartaSans_700Bold',
+  displayExtraBold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
 export const typography = {
