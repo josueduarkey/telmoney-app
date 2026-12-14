@@ -1,7 +1,7 @@
 import { router, Stack } from 'expo-router';
 
 import { Icon, icons, ListGroup, ListRow, Screen, Text, colors } from '@/design';
-import { AccountLine, useActiveAccounts } from '@/features/accounts';
+import { AccountLine, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { RequireWhatsApp, useHideBalances } from '@/features/session';
 
 export default function AccountsScreen() {
@@ -15,6 +15,7 @@ export default function AccountsScreen() {
 function Accounts() {
   const accounts = useActiveAccounts();
   const [hidden] = useHideBalances();
+  const { isHidden } = useHiddenAccounts();
 
   return (
     <>
@@ -22,7 +23,7 @@ function Accounts() {
       <Screen refreshing={accounts.isRefetching} onRefresh={accounts.refetch}>
         <ListGroup>
           {accounts.accounts.map((account, index) => (
-            <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} />
+            <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} concealed={isHidden(account.id)} />
           ))}
           <ListRow
             first={accounts.accounts.length === 0}

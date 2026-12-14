@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { errorMessage } from '@/core/api/errors';
 import { Button, Card, colors, EmptyState, ErrorState, icons, ListGroup, LoadingState, Screen, SectionHeader, spacing, Text } from '@/design';
-import { useActiveAccounts } from '@/features/accounts';
+import { accountsTotal, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { EntryFab } from '@/features/entry';
 import { AccountsStrip, BalanceSummary, DailyNumberStrip, HomeHeader, SpendingOverview } from '@/features/home';
 import { MovementRow, useMovementFeed, useRefreshMovements } from '@/features/movements';
@@ -14,6 +14,8 @@ const RECENT_COUNT = 3;
 function HomeContent() {
   const me = useMe();
   const accounts = useActiveAccounts();
+  const { isHidden } = useHiddenAccounts();
+  const shown = accounts.accounts.filter((account) => !isHidden(account.id));
   const recent = useMovementFeed({});
   const refreshMovements = useRefreshMovements();
   const [hidden, setHidden] = useHideBalances();
@@ -56,12 +58,12 @@ function HomeContent() {
             <Button label="Empezar" variant="secondary" size="md" onPress={() => router.push('/bienvenida')} />
           </Card>
         ) : (
-          <BalanceSummary total={accounts.total} hidden={hidden} onToggle={() => setHidden(!hidden)} />
+          <BalanceSummary total={accountsTotal(shown)} hidden={hidden} concealed={accounts.accounts.length - shown.length} onToggle={() => setHidden(!hidden)} />
         )}
 
         <SpendingOverview />
 
-        {accounts.data ? <AccountsStrip accounts={accounts.accounts} hidden={hidden} /> : null}
+        {accounts.data ? <AccountsStrip accounts={shown} hidden={hidden} /> : null}
 
         <View style={{ gap: spacing.md }}>
           <SectionHeader title="Últimos movimientos" action={{ label: 'Ver todo', onPress: () => router.navigate('/movimientos') }} />

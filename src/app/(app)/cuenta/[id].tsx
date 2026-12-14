@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
 import type { Movement } from '@/core/api/types';
-import { comingLater } from '@/lib/later';
 import { quincena, shortDayLabel, toISODate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import {
@@ -26,7 +25,7 @@ import {
   Text,
   tones,
 } from '@/design';
-import { accountKindLabel, BankMark, shownBalance, useActiveAccounts } from '@/features/accounts';
+import { accountKindLabel, BankMark, shownBalance, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { isExpense, useAccountMovements } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
 
@@ -43,6 +42,7 @@ function AccountDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const accountId = Number(id);
   const accounts = useActiveAccounts();
+  const concealed = useHiddenAccounts();
   const period = quincena();
   const movements = useAccountMovements(accountId, toISODate(period.start), toISODate(new Date()));
   const account = accounts.accounts.find((item) => item.id === accountId);
@@ -87,7 +87,7 @@ function AccountDetail() {
       </View>
       <View style={styles.identity}>
         <View style={styles.mark}>
-          <BankMark account={account} height={28} maxWidth={56} />
+          <BankMark account={account} height={28} maxWidth={42} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="title" accessibilityRole="header" numberOfLines={2}>
@@ -118,10 +118,20 @@ function AccountDetail() {
           onPress={() => router.push({ pathname: '/editar-saldo', params: { id: String(account.id) } })}
           style={{ flex: 1 }}
         />
-        <Button label="Ocultar cuenta" variant="secondary" size="md" disabled onPress={() => comingLater('Ocultar cuenta')} style={{ flex: 1 }} />
+        <Button
+          label={concealed.isHidden(account.id) ? 'Mostrar' : 'Ocultar'}
+          icon={concealed.isHidden(account.id) ? icons.eye : icons.eyeOff}
+          variant="secondary"
+          size="md"
+          accessibilityLabel={concealed.isHidden(account.id) ? 'Mostrar cuenta en Inicio' : 'Ocultar cuenta de Inicio'}
+          onPress={() => concealed.toggle(account.id)}
+          style={{ flex: 1 }}
+        />
       </View>
       <Text variant="footnote" color={colors.muted}>
-        Ocultar una cuenta viene después. Cerrarla borraría el acceso y eso no es lo mismo.
+        {concealed.isHidden(account.id)
+          ? 'Está oculta: no sale en Inicio ni suma en tu total. Solo cambia en este teléfono.'
+          : 'Si la ocultas, no sale en Inicio ni suma en tu total. Solo cambia en este teléfono.'}
       </Text>
 
       <View style={{ gap: spacing.sm }}>
