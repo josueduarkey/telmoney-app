@@ -29,6 +29,14 @@ const rules: Rule[] = [
   { match: /suscrip|fijo/, tone: tones.pink, symbol: 'arrow.triangle.2.circlepath', material: 'autorenew' },
   { match: /salario|sueldo|ingreso|remesa|venta|regalo/, tone: tones.green, symbol: 'banknote', material: 'payments' },
   { match: /transfer/, tone: tones.slate, symbol: 'arrow.left.arrow.right', material: 'swap_horiz' },
+  { match: /ahorro|inversion/, tone: tones.green, symbol: 'banknote', material: 'savings' },
+  { match: /apuesta|casino|loteria/, tone: tones.red, symbol: 'die.face.5', material: 'casino' },
+  { match: /diezmo|ofrenda|iglesia|donacion/, tone: tones.violet, symbol: 'heart', material: 'volunteer_activism' },
+  { match: /educacion|colegio|curso|libro|universidad/, tone: tones.blue, symbol: 'book', material: 'school' },
+  { match: /mascota|perro|gato|veterinari/, tone: tones.orange, symbol: 'pawprint', material: 'pets' },
+  { match: /ropa|vestuario|zapato/, tone: tones.pink, symbol: 'tshirt', material: 'checkroom' },
+  { match: /casa|hogar|alquiler|renta/, tone: tones.slate, symbol: 'house', material: 'home' },
+  { match: /deuda|prestamo|tarjeta|cuota/, tone: tones.red, symbol: 'creditcard', material: 'credit_card' },
 ];
 
 const fallback: Rule = { match: /.*/, tone: tones.gray, symbol: 'shippingbox', material: 'inventory_2' };
@@ -40,6 +48,11 @@ export function categoryStyle(name: string | null | undefined): CategoryStyle {
   const key = normalize(name ?? '');
   const rule = rules.find((r) => r.match.test(key)) ?? fallback;
   return { ...rule.tone, symbol: rule.symbol, material: rule.material };
+}
+
+export function categoryLabel(name: string | null | undefined): string {
+  const text = (name ?? '').trim();
+  return text ? text.charAt(0).toLocaleUpperCase('es') + text.slice(1) : '';
 }
 
 export { tones };
