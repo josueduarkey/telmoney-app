@@ -60,7 +60,7 @@ export function SubscriptionDetail({ item, group, paying, removing, onPay, onEdi
         ))}
       </View>
       <Text variant="caption" color={colors.muted}>
-        TelMoney no cobra ni cancela: solo te avisa antes del cobro.
+        Telmoney no cobra ni cancela: solo te avisa antes del cobro.
       </Text>
       {onPay ? <Button label="Ya pagué" variant="tonal" loading={paying} onPress={onPay} /> : null}
       <View style={styles.actions}>

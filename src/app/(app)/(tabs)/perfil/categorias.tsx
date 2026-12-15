@@ -44,7 +44,6 @@ function Categories() {
   const to = toISODate(today);
   const movements = useMovementsInRange(from, to);
   const month = monthName(today.getMonth());
-  const monthLabel = month.charAt(0).toLocaleUpperCase('es') + month.slice(1);
   const list = kind === 'income' ? categories.income : categories.expense;
   const totals = totalsByCategory(movements.data ?? [], kind);
   const ranked = [...list].sort(
@@ -88,7 +87,7 @@ function Categories() {
         ) : (
           <View style={{ gap: spacing.sm }}>
             <Text variant="caption" color={colors.muted}>
-              {kind === 'income' ? 'Ingresos' : 'Gastos'} de {monthLabel}
+              {kind === 'income' ? 'Ingresos' : 'Gastos'} de {month}
             </Text>
             <ListGroup>
               {ranked.length ? (

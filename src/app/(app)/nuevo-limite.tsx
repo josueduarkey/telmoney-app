@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Segmented } from '@/design';
+import { Segmented, spacing } from '@/design';
 import { useCategories } from '@/features/categories';
 import { AmountSheet, CategoryPicker } from '@/features/entry';
 import { useSaveLimit } from '@/features/limits';
@@ -28,11 +29,13 @@ export default function NewLimitSheet() {
       onClose={() => router.back()}
     >
       <Segmented options={periods} value={period} onChange={setPeriod} accessibilityLabel="Período" />
-      <CategoryPicker
-        categories={categories.expense}
-        value={categoryId}
-        onChange={(id) => setCategoryId((current) => (current === id ? null : id))}
-      />
+      <View style={{ marginHorizontal: -spacing.xl }}>
+        <CategoryPicker
+          categories={categories.expense}
+          value={categoryId}
+          onChange={(id) => setCategoryId((current) => (current === id ? null : id))}
+        />
+      </View>
     </AmountSheet>
   );
 }
