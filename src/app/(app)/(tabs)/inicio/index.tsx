@@ -2,10 +2,10 @@ import { router, Stack } from 'expo-router';
 import { View } from 'react-native';
 
 import { errorMessage } from '@/core/api/errors';
-import { Button, Card, colors, EmptyState, ErrorState, icons, ListGroup, LoadingState, Screen, SectionHeader, spacing, Text } from '@/design';
+import { Button, Card, colors, EmptyState, ErrorState, icons, ListGroup, Screen, SectionHeader, Skeleton, SkeletonRows, spacing, Text } from '@/design';
 import { accountsTotal, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { EntryFab } from '@/features/entry';
-import { AccountsStrip, BalanceSummary, DailyNumberStrip, HomeHeader, ModuleLinks, SpendingOverview } from '@/features/home';
+import { AccountsStrip, BalanceSkeleton, BalanceSummary, DailyNumberStrip, HomeHeader, ModuleLinks, SpendingOverview } from '@/features/home';
 import { MovementRow, useMovementFeed, useRefreshMovements } from '@/features/movements';
 import { RequireWhatsApp, useDailyNumberModule, useHideBalances, useMe, useNightModule, useSimulatorModule } from '@/features/session';
 
@@ -49,7 +49,7 @@ function HomeContent() {
           accounts.error ? (
             <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} />
           ) : (
-            <LoadingState />
+            <BalanceSkeleton />
           )
         ) : accounts.accounts.length === 0 ? (
           <Card tone="muted">
@@ -65,7 +65,7 @@ function HomeContent() {
 
         <SpendingOverview />
 
-        {accounts.data ? <AccountsStrip accounts={shown} hidden={hidden} /> : null}
+        {accounts.error && !accounts.data ? null : <AccountsStrip accounts={accounts.data ? shown : undefined} hidden={hidden} />}
 
         <View style={{ gap: spacing.md }}>
           <SectionHeader title="Últimos movimientos" action={{ label: 'Ver todo', onPress: () => router.navigate('/movimientos') }} />
@@ -73,7 +73,9 @@ function HomeContent() {
             recent.error ? (
               <ErrorState message={errorMessage(recent.error)} onRetry={recent.refetch} />
             ) : (
-              <LoadingState />
+              <Skeleton>
+                <SkeletonRows count={RECENT_COUNT} />
+              </Skeleton>
             )
           ) : recent.data.length ? (
             <ListGroup>

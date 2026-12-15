@@ -1,7 +1,7 @@
 import { router, Stack } from 'expo-router';
 
 import { errorMessage } from '@/core/api/errors';
-import { ErrorState, Icon, icons, ListGroup, ListRow, LoadingState, Screen, Text, colors } from '@/design';
+import { ErrorState, Icon, icons, ListGroup, ListRow, Screen, Skeleton, SkeletonRows, Text, colors } from '@/design';
 import { AccountLine, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { RequireWhatsApp, useHideBalances } from '@/features/session';
 
@@ -23,7 +23,13 @@ function Accounts() {
       <Stack.Screen options={{ title: 'Cuentas y bancos', headerBackTitle: 'Perfil' }} />
       <Screen refreshing={accounts.isRefetching} onRefresh={accounts.refetch}>
         {!accounts.data ? (
-          accounts.error ? <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} /> : <LoadingState />
+          accounts.error ? (
+            <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} />
+          ) : (
+            <Skeleton>
+              <SkeletonRows count={3} />
+            </Skeleton>
+          )
         ) : (
           <ListGroup>
             {accounts.accounts.map((account, index) => (

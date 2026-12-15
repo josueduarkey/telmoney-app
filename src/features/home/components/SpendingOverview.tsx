@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { errorMessage } from '@/core/api/errors';
-import { colors, ErrorState, fonts, Icon, icons, LoadingState, Segmented, spacing, Text } from '@/design';
+import { colors, ErrorState, fonts, Icon, icons, Segmented, Skeleton, spacing, Text } from '@/design';
 import type { SpendingPeriod } from '@/lib/dates';
 
 import { spendingPeriods, useSpending } from '../useSpending';
 import { CategoryLegend } from './CategoryLegend';
+import { DonutBones } from './HomeSkeleton';
 import { SpendingDonut } from './SpendingDonut';
 
 const LEGEND_SIZE = 4;
@@ -35,7 +36,9 @@ export function SpendingOverview() {
       ) : movements.error ? (
         <ErrorState message={errorMessage(movements.error)} onRetry={movements.refetch} />
       ) : (
-        <LoadingState />
+        <Skeleton style={styles.donut}>
+          <DonutBones />
+        </Skeleton>
       )}
       {spending.slices.length ? (
         <View>

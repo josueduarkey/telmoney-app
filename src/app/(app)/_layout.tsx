@@ -5,7 +5,8 @@ import { View } from 'react-native';
 
 import { errorMessage, isUnauthorized } from '@/core/api/errors';
 import { fittedSheetOptions as fitted, sheetOptions as sheet } from '@/core/navigation/options';
-import { Button, colors, ErrorState, LoadingState, spacing } from '@/design';
+import { Button, colors, ErrorState, Screen, spacing } from '@/design';
+import { HomeSkeleton } from '@/features/home';
 import { useConnectLater, useMe } from '@/features/session';
 
 export default function AppLayout() {
@@ -18,19 +19,21 @@ export default function AppLayout() {
   }, [me.error]);
 
   if (!me.data || connect.isPending) {
+    if (!me.error) {
+      // Most people land on Inicio, so the wait already looks like it.
+      return (
+        <Screen headerless scrollEnabled={false} contentContainerStyle={{ gap: spacing.xxxl }}>
+          <HomeSkeleton />
+        </Screen>
+      );
+    }
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.surface }}>
-        {me.error ? (
-          <>
-            <ErrorState
-              message={isUnauthorized(me.error) ? `El servidor no aceptó tu sesión: ${errorMessage(me.error)}` : errorMessage(me.error)}
-              onRetry={me.refetch}
-            />
-            <Button label="Cerrar sesión" variant="ghost" onPress={() => signOut()} />
-          </>
-        ) : (
-          <LoadingState />
-        )}
+        <ErrorState
+          message={isUnauthorized(me.error) ? `El servidor no aceptó tu sesión: ${errorMessage(me.error)}` : errorMessage(me.error)}
+          onRetry={me.refetch}
+        />
+        <Button label="Cerrar sesión" variant="ghost" onPress={() => signOut()} />
       </View>
     );
   }

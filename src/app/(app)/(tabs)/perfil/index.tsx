@@ -6,6 +6,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { errorMessage } from '@/core/api/errors';
 import { formatMoney } from '@/lib/money';
 import {
+  Bone,
   Button,
   colors,
   ErrorState,
@@ -14,10 +15,11 @@ import {
   icons,
   ListGroup,
   ListRow,
-  LoadingState,
   radii,
   Screen,
   SectionHeader,
+  Skeleton,
+  SkeletonRows,
   spacing,
   Text,
   Toggle,
@@ -46,6 +48,9 @@ import {
 
 /** What a figure shows while it could not be loaded, instead of a zero that looks real. */
 const NO_DATA = '–';
+
+/** A count once its list arrives, a dash if it failed, and nothing yet while it loads. */
+const countOf = (query: { data?: unknown; error: unknown }, count: number) => (query.data ? String(count) : query.error ? NO_DATA : undefined);
 
 export default function ProfileScreen() {
   const [dailyNumber, setDailyNumber] = useDailyNumberModule();
@@ -119,9 +124,9 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.stats}>
-            <Stat value={accounts.data ? String(accounts.accounts.length) : NO_DATA} label="Cuentas" onPress={() => router.navigate('/inicio')} />
-            <Stat value={categories.data ? String(categories.all.length) : NO_DATA} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
-            <Stat value={fixed.data ? String(fixed.data.length) : NO_DATA} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
+            <Stat value={countOf(accounts, accounts.accounts.length)} label="Cuentas" onPress={() => router.navigate('/inicio')} />
+            <Stat value={countOf(categories, categories.all.length)} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
+            <Stat value={countOf(fixed, fixed.data?.length ?? 0)} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
           </View>
 
           <View style={styles.plan}>
@@ -147,7 +152,13 @@ export default function ProfileScreen() {
           <View style={styles.section}>
             <SectionHeader title="Cuentas y bancos" overline />
             {!accounts.data ? (
-              accounts.error ? <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} /> : <LoadingState />
+              accounts.error ? (
+                <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} />
+              ) : (
+                <Skeleton>
+                  <SkeletonRows count={3} />
+                </Skeleton>
+              )
             ) : (
               <ListGroup>
                 {accounts.accounts.slice(0, 3).map((account, index) => (
@@ -308,12 +319,18 @@ export default function ProfileScreen() {
   );
 }
 
-function Stat({ value, label, onPress }: { value: string; label: string; onPress: () => void }) {
+function Stat({ value, label, onPress }: { value?: string; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.stat, pressed && { opacity: 0.7 }]}>
-      <Text variant="heading" tabular>
-        {value}
-      </Text>
+      {value === undefined ? (
+        <Skeleton>
+          <Bone width={22} height={18} lineHeight={26} />
+        </Skeleton>
+      ) : (
+        <Text variant="heading" tabular>
+          {value}
+        </Text>
+      )}
       <Text variant="footnote" color={colors.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
         {label}
       </Text>

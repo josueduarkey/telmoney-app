@@ -6,4 +6,5 @@ export { QuincenaCard } from './components/QuincenaCard';
 export { SubscriptionDetail } from './components/SubscriptionDetail';
 export { SubscriptionForm } from './components/SubscriptionForm';
 export { SubscriptionSection } from './components/SubscriptionSection';
+export { SubscriptionSkeleton } from './components/SubscriptionSkeleton';
 export { SubscriptionMark, SubscriptionMarks } from './components/SubscriptionMark';
