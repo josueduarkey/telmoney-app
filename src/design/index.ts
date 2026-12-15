@@ -11,6 +11,7 @@ export { ListRow } from './components/ListRow';
 export { IconTile } from './components/IconTile';
 export { SectionHeader } from './components/SectionHeader';
 export { EmptyState, ErrorState, LoadingState } from './components/StateView';
+export { Bone, Skeleton, SkeletonRows } from './components/Skeleton';
 export { Toggle } from './components/Toggle';
 export { Segmented } from './components/Segmented';
 export type { SegmentedOption } from './components/Segmented.types';

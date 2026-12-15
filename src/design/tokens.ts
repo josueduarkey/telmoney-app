@@ -16,6 +16,8 @@ export const colors = {
   accent: '#7C5CE0',
   transfer: '#2448A8',
   overlay: 'rgba(11,15,13,0.4)',
+  /** Placeholder blocks while content loads. Translucent, so it reads on white and on gray cards alike. */
+  skeleton: 'rgba(11,15,13,0.1)',
 } as const;
 
 export const spacing = {
