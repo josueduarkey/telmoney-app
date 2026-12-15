@@ -3,15 +3,18 @@ import Constants from 'expo-constants';
 import { router, Stack } from 'expo-router';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { errorMessage } from '@/core/api/errors';
 import { formatMoney } from '@/lib/money';
 import {
   Button,
   colors,
+  ErrorState,
   fonts,
   Icon,
   icons,
   ListGroup,
   ListRow,
+  LoadingState,
   radii,
   Screen,
   SectionHeader,
@@ -40,6 +43,9 @@ import {
   useSimulatorModule,
   useUnlinkWhatsApp,
 } from '@/features/session';
+
+/** What a figure shows while it could not be loaded, instead of a zero that looks real. */
+const NO_DATA = '–';
 
 export default function ProfileScreen() {
   const [dailyNumber, setDailyNumber] = useDailyNumberModule();
@@ -113,9 +119,9 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.stats}>
-            <Stat value={String(accounts.accounts.length)} label="Cuentas" onPress={() => router.navigate('/inicio')} />
-            <Stat value={String(categories.all.length)} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
-            <Stat value={String(fixed.data?.length ?? 0)} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
+            <Stat value={accounts.data ? String(accounts.accounts.length) : NO_DATA} label="Cuentas" onPress={() => router.navigate('/inicio')} />
+            <Stat value={categories.data ? String(categories.all.length) : NO_DATA} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
+            <Stat value={fixed.data ? String(fixed.data.length) : NO_DATA} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
           </View>
 
           <View style={styles.plan}>
@@ -140,25 +146,29 @@ export default function ProfileScreen() {
         {profile ? (
           <View style={styles.section}>
             <SectionHeader title="Cuentas y bancos" overline />
-            <ListGroup>
-              {accounts.accounts.slice(0, 3).map((account, index) => (
-                <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} concealed={isHidden(account.id)} />
-              ))}
-              {accounts.accounts.length > 3 ? (
+            {!accounts.data ? (
+              accounts.error ? <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} /> : <LoadingState />
+            ) : (
+              <ListGroup>
+                {accounts.accounts.slice(0, 3).map((account, index) => (
+                  <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} concealed={isHidden(account.id)} />
+                ))}
+                {accounts.accounts.length > 3 ? (
+                  <ListRow
+                    chevron
+                    title="Ver todas"
+                    subtitle={`${accounts.accounts.length} cuentas`}
+                    onPress={() => router.push('/perfil/cuentas')}
+                  />
+                ) : null}
                 <ListRow
-                  chevron
-                  title="Ver todas"
-                  subtitle={`${accounts.accounts.length} cuentas`}
-                  onPress={() => router.push('/perfil/cuentas')}
+                  first={accounts.accounts.length === 0}
+                  title="Agregar cuenta"
+                  leading={<Icon name={icons.plus} size={18} color={colors.ink} />}
+                  onPress={() => router.push('/nueva-cuenta')}
                 />
-              ) : null}
-              <ListRow
-                first={accounts.accounts.length === 0}
-                title="Agregar cuenta"
-                leading={<Icon name={icons.plus} size={18} color={colors.ink} />}
-                onPress={() => router.push('/nueva-cuenta')}
-              />
-            </ListGroup>
+              </ListGroup>
+            )}
             <Text variant="footnote" color={colors.muted}>
               Tú escribes el saldo. Telmoney no se conecta a tu banco ni pide claves.
             </Text>
@@ -191,7 +201,7 @@ export default function ProfileScreen() {
                 title="Suscripciones"
                 trailing={
                   <Text variant="caption" color={colors.muted} tabular>
-                    {formatMoney(monthlyTotal(fixed.data ?? []))}/mes
+                    {fixed.data ? `${formatMoney(monthlyTotal(fixed.data))}/mes` : NO_DATA}
                   </Text>
                 }
                 leading={
@@ -215,7 +225,7 @@ export default function ProfileScreen() {
                 first
                 chevron
                 title="Categorías"
-                subtitle={`${expenseCount} de gasto · ${incomeCount} de ingreso`}
+                subtitle={categories.data ? `${expenseCount} de gasto · ${incomeCount} de ingreso` : 'De gasto y de ingreso'}
                 leading={<Icon name={icons.grid} size={22} />}
                 onPress={() => router.push('/perfil/categorias')}
               />
@@ -258,12 +268,12 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <SectionHeader title="Ajustes" overline />
           <ListGroup>
-            <ListRow first title="Fechas de pago" trailing={<Text variant="body" color={colors.muted}>{payDatesLabel(incomeSource)}</Text>} />
+            <ListRow first title="Fechas de pago" trailing={<Text variant="body" color={colors.muted}>{incomes.data ? payDatesLabel(incomeSource) : NO_DATA}</Text>} />
             <ListRow
               title={income.label}
               trailing={
                 <Text variant="body" color={colors.muted} tabular>
-                  {income.amount == null ? 'Sin monto' : formatMoney(income.amount)}
+                  {!incomes.data ? NO_DATA : income.amount == null ? 'Sin monto' : formatMoney(income.amount)}
                 </Text>
               }
             />
