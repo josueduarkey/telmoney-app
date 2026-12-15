@@ -36,13 +36,17 @@ export default function AppLayout() {
   }
 
   const linked = me.data.vinculado;
+  const askToConnect = !linked && !connect.later;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
-      <Stack.Protected guard={!linked && !connect.later}>
+      {/* The router opens the first route by file order, not by this order, so each side names the other. */}
+      <Stack.Protected guard={askToConnect} redirectTo="(tabs)">
         <Stack.Screen name="conectar" />
       </Stack.Protected>
-      <Stack.Screen name="(tabs)" />
+      <Stack.Protected guard={!askToConnect} redirectTo="conectar">
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
       <Stack.Screen name="borrar-cuenta" options={sheet} />
       <Stack.Protected guard={linked}>
         <Stack.Screen name="registro" options={sheet} />
