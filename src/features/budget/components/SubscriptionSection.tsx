@@ -136,7 +136,7 @@ export function SubscriptionSection({ items, categoryName, onOpen }: Props) {
           })}
 
           <Text variant="footnote" color={colors.muted}>
-            TelMoney no paga ni cancela suscripciones: solo te avisa.
+            Telmoney no paga ni cancela suscripciones: solo te avisa.
           </Text>
         </>
       )}

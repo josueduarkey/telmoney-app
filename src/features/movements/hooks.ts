@@ -46,6 +46,12 @@ export function useAccountMovements(accountId: number, from: string, to: string)
   });
 }
 
+/** Reloads every movements list on screen, whatever its filters. */
+export function useRefreshMovements() {
+  const client = useQueryClient();
+  return () => client.refetchQueries({ queryKey: queryKeys.movementsRoot, type: 'active' });
+}
+
 function findCached(client: QueryClient, id: number) {
   for (const [, data] of client.getQueriesData<InfiniteData<Page> | Movement[]>({ queryKey: queryKeys.movementsRoot })) {
     const list = Array.isArray(data) ? data : data?.pages.flatMap((page) => page.movimientos);

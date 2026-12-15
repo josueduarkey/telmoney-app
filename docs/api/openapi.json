@@ -574,6 +574,11 @@
         "summary": "Tus categorías",
         "description": "Las de gasto y las de ingreso (`tipo`), con su emoji.",
         "operationId": "listar_categorias",
+        "security": [
+          {
+            "Clerk": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -615,12 +620,335 @@
               }
             }
           }
-        },
+        }
+      },
+      "post": {
+        "tags": [
+          "Movimientos"
+        ],
+        "summary": "Crear una categoría",
+        "description": "De gasto o de ingreso, con emoji si quiere. Desde ese momento el bot también la usa al anotar por WhatsApp.\n\n409 si ya tiene una del mismo tipo con ese nombre (sin importar tildes ni mayúsculas; una de gasto y otra de ingreso sí pueden llamarse igual) o si ya tiene 60.",
+        "operationId": "crear_categoria",
         "security": [
           {
             "Clerk": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevaCategoria"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaGuardada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la sesión, venció o no es válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, no es tuyo o la cuenta no está vinculada a WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya tienes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un dato no sirve; `campo` dice cuál.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/categorias/{categoria_id}": {
+      "patch": {
+        "tags": [
+          "Movimientos"
+        ],
+        "summary": "Editar una categoría",
+        "description": "El nombre y el emoji (`emoji: null` lo quita). Sus movimientos se quedan con ella.\n\n«otros» (de gasto y de ingreso), «salario», «apuestas» y «diezmo y ofrendas» no se renombran (409): el bot las busca por nombre. Su emoji sí, y las mayúsculas también.",
+        "operationId": "editar_categoria",
+        "security": [
+          {
+            "Clerk": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "categoria_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Categoria Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicionDeCategoria"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaGuardada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la sesión, venció o no es válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, no es tuyo o la cuenta no está vinculada a WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya tienes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un dato no sirve; `campo` dice cuál.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Movimientos"
+        ],
+        "summary": "Borrar una categoría",
+        "description": "Sus movimientos, gastos fijos e ingresos pasan a «otros» de su tipo (`movidos` dice cuántos movimientos) y el bot olvida lo que aprendió para ella. No se puede deshacer.\n\n409 con el motivo si todavía no se puede: es una de las que usa el bot («otros» (de gasto y de ingreso), «salario», «apuestas» y «diezmo y ofrendas»), o la usa un límite, un apartado o un ingreso como sobre (eso se cambia o se borra primero).",
+        "operationId": "borrar_categoria",
+        "security": [
+          {
+            "Clerk": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "categoria_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Categoria Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaBorrada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la sesión, venció o no es válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, no es tuyo o la cuenta no está vinculada a WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya tienes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un dato no sirve; `campo` dice cuál.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/me/cuentas": {
@@ -4298,6 +4626,84 @@
           }
         ]
       }
+    },
+    "/v1/me/cuenta": {
+      "delete": {
+        "tags": [
+          "Cuenta"
+        ],
+        "summary": "Borrar la cuenta y todos sus datos",
+        "description": "Borra a la persona del bot y **todo** lo suyo: movimientos, cuentas, metas,\ndeudas, límites, fijos, ingresos, apartados, el correo del banco, los chats y\nlo que el bot aprendió. Lo mismo que «borrar mis datos» por WhatsApp. **No se\npuede deshacer**: que la app lo confirme antes y avise que el tiempo pagado\ndel plan se pierde (Wompi no cobra solo, así que no hay nada que cancelar).\n\nQuedan, sin nombre ni número: una huella cifrada del número (para que volver\na entrar no reinicie la prueba gratis) y sus pagos (fecha, monto, plan y la\nreferencia de Wompi), que la ley pide guardar.\n\nDespués de este 200, la app borra la cuenta de Clerk (`user.delete()`) y\ncierra la sesión. Repetirlo da 200 (`borrados: false`), así que un reintento\no una cuenta que nunca conectó WhatsApp también terminan bien. No lleva\ncuerpo; acepta `Idempotency-Key` como toda escritura, aunque repetirlo ya da\nlo mismo.",
+        "operationId": "borrar_cuenta",
+        "security": [
+          {
+            "Clerk": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Opcional. Un id único (por ejemplo un UUID) por cada acción de la persona. Si la red falla y la app reintenta con la misma llave, no se escribe dos veces: vuelve la respuesta del primer intento con `Idempotent-Replayed: true`. Dura 24 horas."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentaBorrada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la sesión, venció o no es válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un dato no sirve; `campo` dice cuál.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4595,6 +5001,14 @@
             "type": "string",
             "title": "Tipo",
             "description": "`expense` o `income`."
+          },
+          "protegida": {
+            "type": "boolean",
+            "title": "Protegida",
+            "description": "true: el bot la usa por nombre («otros», «salario», «apuestas», «diezmo y ofrendas»). No se renombra ni se borra; su emoji sí cambia.",
+            "examples": [
+              false
+            ]
           }
         },
         "type": "object",
@@ -4602,9 +5016,44 @@
           "id",
           "nombre",
           "emoji",
-          "tipo"
+          "tipo",
+          "protegida"
         ],
         "title": "Categoria"
+      },
+      "CategoriaBorrada": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "movidos": {
+            "type": "integer",
+            "title": "Movidos",
+            "description": "Cuántos movimientos pasaron a «otros».",
+            "examples": [
+              12
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "movidos"
+        ],
+        "title": "CategoriaBorrada"
+      },
+      "CategoriaGuardada": {
+        "properties": {
+          "categoria": {
+            "$ref": "#/components/schemas/Categoria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categoria"
+        ],
+        "title": "CategoriaGuardada"
       },
       "Cerrada": {
         "properties": {
@@ -4621,6 +5070,28 @@
           "hoy"
         ],
         "title": "Cerrada"
+      },
+      "CuentaBorrada": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "borrados": {
+            "type": "boolean",
+            "title": "Borrados",
+            "description": "true: tenía WhatsApp conectado y se borró todo. false: no había nada del bot que borrar (nunca conectó WhatsApp, o ya se había borrado). En los dos casos, la app sigue y borra la cuenta de Clerk.",
+            "examples": [
+              true
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "borrados"
+        ],
+        "title": "CuentaBorrada"
       },
       "CuentaCerrada": {
         "properties": {
@@ -4956,6 +5427,37 @@
         "type": "object",
         "title": "EdicionDeApartado",
         "description": "Solo cambia lo que viene; un cuerpo vacío es 422."
+      },
+      "EdicionDeCategoria": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "emoji": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 16,
+            "title": "Emoji",
+            "description": "Un solo emoji; vacío o null para quitarlo.",
+            "examples": [
+              "🐶"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "EdicionDeCategoria",
+        "description": "Solo cambia lo que viene; un cuerpo vacío es 422. El tipo no se cambia.",
+        "examples": [
+          {
+            "emoji": "🐱",
+            "nombre": "mascota"
+          }
+        ]
       },
       "EdicionDeCuenta": {
         "properties": {
@@ -6655,6 +7157,50 @@
         "type": "object",
         "title": "NoLlego"
       },
+      "NuevaCategoria": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "expense",
+              "income"
+            ],
+            "title": "Tipo",
+            "description": "`expense` (gasto) o `income` (ingreso). No se cambia después."
+          },
+          "emoji": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 16,
+            "title": "Emoji",
+            "description": "Un solo emoji; vacío o null para quitarlo.",
+            "examples": [
+              "🐶"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo"
+        ],
+        "title": "NuevaCategoria",
+        "examples": [
+          {
+            "emoji": "🐶",
+            "nombre": "mascotas",
+            "tipo": "expense"
+          }
+        ]
+      },
       "NuevaCuenta": {
         "properties": {
           "nombre": {
@@ -7877,6 +8423,10 @@
     {
       "name": "Apartados",
       "description": "El X% de lo que entra para un gasto, una meta o una cuenta: crear, «ya lo aparté», «esta vez no»."
+    },
+    {
+      "name": "Cuenta",
+      "description": "Borrar la cuenta y todos sus datos (lo que Apple exige en la app)."
     }
   ]
 }

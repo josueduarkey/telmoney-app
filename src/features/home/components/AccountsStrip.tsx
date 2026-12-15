@@ -2,10 +2,14 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Account } from '@/core/api/types';
-import { colors, Icon, icons, radii, SectionHeader, spacing, Text } from '@/design';
+import { Bone, colors, Icon, icons, radii, SectionHeader, Skeleton, spacing, Text } from '@/design';
 import { AccountCard } from '@/features/accounts';
 
-type Props = { accounts: Account[]; hidden: boolean };
+/** Without `accounts` it shows two placeholder cards while they load. */
+type Props = { accounts?: Account[]; hidden: boolean };
+
+// Matches the size of an account card.
+const CARD = { width: 168, height: 120 };
 
 export function AccountsStrip({ accounts, hidden }: Props) {
   return (
@@ -15,7 +19,13 @@ export function AccountsStrip({ accounts, hidden }: Props) {
         Según lo que anotaste. Si tu banco dice otra cosa, ajusta el saldo en WhatsApp o aquí.
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} style={styles.bleed}>
-        {accounts.map((account) => (
+        {!accounts ? (
+          <Skeleton style={styles.loading}>
+            <Bone {...CARD} radius={radii.xl} />
+            <Bone {...CARD} radius={radii.xl} />
+          </Skeleton>
+        ) : null}
+        {accounts?.map((account) => (
           <AccountCard
             key={account.id}
             account={account}
@@ -23,16 +33,18 @@ export function AccountsStrip({ accounts, hidden }: Props) {
             onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: String(account.id) } })}
           />
         ))}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/nueva-cuenta')}
-          style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}
-        >
-          <Icon name={icons.plus} size={20} color={colors.muted} />
-          <Text variant="caption" color={colors.muted}>
-            Agregar cuenta
-          </Text>
-        </Pressable>
+        {accounts ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/nueva-cuenta')}
+            style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}
+          >
+            <Icon name={icons.plus} size={20} color={colors.muted} />
+            <Text variant="caption" color={colors.muted}>
+              Agregar cuenta
+            </Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -41,6 +53,7 @@ export function AccountsStrip({ accounts, hidden }: Props) {
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -spacing.xl },
   strip: { gap: 10, paddingHorizontal: spacing.xl },
+  loading: { flexDirection: 'row', gap: 10 },
   add: {
     width: 120,
     borderRadius: radii.xl,

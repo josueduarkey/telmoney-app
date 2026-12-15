@@ -37,4 +37,6 @@ export const icons = {
   eye: icon('eye', 'visibility'),
   eyeOff: icon('eye.slash', 'visibility_off'),
   sparkle: icon('sun.max', 'light_mode'),
+  moon: icon('moon', 'bedtime'),
+  cart: icon('cart', 'shopping_cart'),
 } satisfies Record<string, IconName>;

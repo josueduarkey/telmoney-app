@@ -3,10 +3,13 @@ import Constants from 'expo-constants';
 import { router, Stack } from 'expo-router';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { errorMessage } from '@/core/api/errors';
 import { formatMoney } from '@/lib/money';
-import { comingLater } from '@/lib/later';
 import {
+  Bone,
+  Button,
   colors,
+  ErrorState,
   fonts,
   Icon,
   icons,
@@ -15,16 +18,19 @@ import {
   radii,
   Screen,
   SectionHeader,
+  Skeleton,
+  SkeletonRows,
   spacing,
   Text,
   Toggle,
   WhatsAppTile,
 } from '@/design';
-import { AccountLine, useActiveAccounts } from '@/features/accounts';
+import { AccountLine, useActiveAccounts, useHiddenAccounts } from '@/features/accounts';
 import { monthlyTotal, SubscriptionMarks, useFixedPayments, useIncomes } from '@/features/budget';
 import { useCategories } from '@/features/categories';
 import { useWeeklyReport } from '@/features/report';
 import {
+  alertsSummary,
   ConnectWhatsAppCard,
   incomeSetting,
   mainIncome,
@@ -34,23 +40,36 @@ import {
   useDailyNumberModule,
   useHideBalances,
   useMe,
+  useNightModule,
+  useProfileSettings,
+  useSimulatorModule,
   useUnlinkWhatsApp,
 } from '@/features/session';
 
+/** What a figure shows while it could not be loaded, instead of a zero that looks real. */
+const NO_DATA = '–';
+
+/** A count once its list arrives, a dash if it failed, and nothing yet while it loads. */
+const countOf = (query: { data?: unknown; error: unknown }, count: number) => (query.data ? String(count) : query.error ? NO_DATA : undefined);
+
 export default function ProfileScreen() {
   const [dailyNumber, setDailyNumber] = useDailyNumberModule();
+  const [simulator, setSimulator] = useSimulatorModule();
+  const [night, setNight] = useNightModule();
   const [hidden] = useHideBalances();
   const { signOut } = useAuth();
   const { user } = useUser();
   const me = useMe();
   const unlink = useUnlinkWhatsApp();
   const accounts = useActiveAccounts();
+  const { isHidden } = useHiddenAccounts();
   const categories = useCategories();
   const fixed = useFixedPayments();
   const incomes = useIncomes();
   const week = useWeeklyReport();
 
   const profile = me.data?.vinculado ? me.data : null;
+  const settings = useProfileSettings(!!profile);
   const name = profile?.usuario.nombre ?? user?.fullName ?? user?.firstName ?? 'Tu cuenta';
   const email = user?.primaryEmailAddress?.emailAddress;
   const plan = planSummary(profile?.plan);
@@ -72,7 +91,7 @@ export default function ProfileScreen() {
       { text: 'Cerrar sesión', style: 'destructive', onPress: () => signOut() },
     ]);
 
-  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), categories.refetch(), fixed.refetch(), incomes.refetch(), week.refetch()]);
+  const refresh = () => Promise.all([me.refetch(), accounts.refetch(), categories.refetch(), fixed.refetch(), incomes.refetch(), week.refetch(), profile ? settings.refetch() : null]);
 
   return (
     <>
@@ -97,20 +116,17 @@ export default function ProfileScreen() {
                 </Text>
               ) : null}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Editar perfil"
-              onPress={() => comingLater('Editar perfil')}
-              style={styles.edit}
-            >
-              <Icon name={icons.pencil} size={20} />
-            </Pressable>
+            {profile ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={() => router.push('/editar-perfil')} style={styles.edit}>
+                <Icon name={icons.pencil} size={20} />
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={styles.stats}>
-            <Stat value={String(accounts.accounts.length)} label="Cuentas" onPress={() => router.navigate('/inicio')} />
-            <Stat value={String(categories.all.length)} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
-            <Stat value={String(fixed.data?.length ?? 0)} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
+            <Stat value={countOf(accounts, accounts.accounts.length)} label="Cuentas" onPress={() => router.navigate('/inicio')} />
+            <Stat value={countOf(categories, categories.all.length)} label="Categorías" onPress={() => router.push('/perfil/categorias')} />
+            <Stat value={countOf(fixed, fixed.data?.length ?? 0)} label="Suscripciones" onPress={() => router.navigate('/presupuesto')} />
           </View>
 
           <View style={styles.plan}>
@@ -122,36 +138,48 @@ export default function ProfileScreen() {
             <Text variant="caption" color={colors.inkSoft} numberOfLines={2} style={{ flex: 1 }}>
               {plan.detail}
             </Text>
-            <Pressable accessibilityRole="button" onPress={() => comingLater('Ver planes')} hitSlop={8} style={styles.plans}>
-              <Text variant="callout" color={colors.brandDark} style={{ fontFamily: fonts.semibold }}>
-                Ver planes
-              </Text>
-            </Pressable>
+            {profile ? (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/planes')} hitSlop={8} style={styles.plans}>
+                <Text variant="callout" color={colors.brandDark} style={{ fontFamily: fonts.semibold }}>
+                  Ver planes
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
 
         {profile ? (
           <View style={styles.section}>
             <SectionHeader title="Cuentas y bancos" overline />
-            <ListGroup>
-              {accounts.accounts.slice(0, 3).map((account, index) => (
-                <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} />
-              ))}
-              {accounts.accounts.length > 3 ? (
+            {!accounts.data ? (
+              accounts.error ? (
+                <ErrorState message={errorMessage(accounts.error)} onRetry={accounts.refetch} />
+              ) : (
+                <Skeleton>
+                  <SkeletonRows count={3} />
+                </Skeleton>
+              )
+            ) : (
+              <ListGroup>
+                {accounts.accounts.slice(0, 3).map((account, index) => (
+                  <AccountLine key={account.id} account={account} first={index === 0} hidden={hidden} concealed={isHidden(account.id)} />
+                ))}
+                {accounts.accounts.length > 3 ? (
+                  <ListRow
+                    chevron
+                    title="Ver todas"
+                    subtitle={`${accounts.accounts.length} cuentas`}
+                    onPress={() => router.push('/perfil/cuentas')}
+                  />
+                ) : null}
                 <ListRow
-                  chevron
-                  title="Ver todas"
-                  subtitle={`${accounts.accounts.length} cuentas`}
-                  onPress={() => router.push('/perfil/cuentas')}
+                  first={accounts.accounts.length === 0}
+                  title="Agregar cuenta"
+                  leading={<Icon name={icons.plus} size={18} color={colors.ink} />}
+                  onPress={() => router.push('/nueva-cuenta')}
                 />
-              ) : null}
-              <ListRow
-                first={accounts.accounts.length === 0}
-                title="Agregar cuenta"
-                leading={<Icon name={icons.plus} size={18} color={colors.ink} />}
-                onPress={() => router.push('/nueva-cuenta')}
-              />
-            </ListGroup>
+              </ListGroup>
+            )}
             <Text variant="footnote" color={colors.muted}>
               Tú escribes el saldo. Telmoney no se conecta a tu banco ni pide claves.
             </Text>
@@ -184,7 +212,7 @@ export default function ProfileScreen() {
                 title="Suscripciones"
                 trailing={
                   <Text variant="caption" color={colors.muted} tabular>
-                    {formatMoney(monthlyTotal(fixed.data ?? []))}/mes
+                    {fixed.data ? `${formatMoney(monthlyTotal(fixed.data))}/mes` : NO_DATA}
                   </Text>
                 }
                 leading={
@@ -208,7 +236,7 @@ export default function ProfileScreen() {
                 first
                 chevron
                 title="Categorías"
-                subtitle={`${expenseCount} de gasto · ${incomeCount} de ingreso`}
+                subtitle={categories.data ? `${expenseCount} de gasto · ${incomeCount} de ingreso` : 'De gasto y de ingreso'}
                 leading={<Icon name={icons.grid} size={22} />}
                 onPress={() => router.push('/perfil/categorias')}
               />
@@ -234,37 +262,40 @@ export default function ProfileScreen() {
             />
             <ListRow
               title="Simulador de compras"
-              subtitle="Viene después"
-              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Simulador de compras')} />}
+              subtitle="¿Me alcanza para esto?"
+              trailing={<Toggle value={simulator} onValueChange={setSimulator} />}
             />
             <ListRow
               title="Noche financiera"
-              subtitle="Viene después"
-              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Noche financiera')} />}
+              subtitle="Tu puntaje del día"
+              trailing={<Toggle value={night} onValueChange={setNight} />}
             />
           </ListGroup>
           <Text variant="footnote" color={colors.muted}>
-            Número del día ya puedes usarlo. Simulador y Noche financiera vienen después.
+            Lo que actives aparece en Inicio.
           </Text>
         </View>
 
         <View style={styles.section}>
           <SectionHeader title="Ajustes" overline />
           <ListGroup>
-            <ListRow first title="Fechas de pago" trailing={<Text variant="body" color={colors.muted}>{payDatesLabel(incomeSource)}</Text>} />
+            <ListRow first title="Fechas de pago" trailing={<Text variant="body" color={colors.muted}>{incomes.data ? payDatesLabel(incomeSource) : NO_DATA}</Text>} />
             <ListRow
               title={income.label}
               trailing={
                 <Text variant="body" color={colors.muted} tabular>
-                  {income.amount == null ? 'Sin monto' : formatMoney(income.amount)}
+                  {!incomes.data ? NO_DATA : income.amount == null ? 'Sin monto' : formatMoney(income.amount)}
                 </Text>
               }
             />
-            <ListRow
-              title="Avisos de cobros"
-              subtitle="Viene después"
-              trailing={<Toggle value={false} disabled onValueChange={() => comingLater('Avisos de cobros')} />}
-            />
+            {profile ? (
+              <ListRow
+                chevron
+                title="Avisos de cobros"
+                subtitle={alertsSummary(settings.data?.avisos_pagos) || 'Antes de cada cobro'}
+                onPress={() => router.push('/avisos-cobros')}
+              />
+            ) : null}
             <ListRow title="Idioma" trailing={<Text variant="body" color={colors.muted}>Español</Text>} />
           </ListGroup>
         </View>
@@ -278,6 +309,8 @@ export default function ProfileScreen() {
           </Pressable>
         </ListGroup>
 
+        <Button label="Borrar cuenta" variant="dangerText" onPress={() => router.push('/borrar-cuenta')} />
+
         <Text variant="footnote" color={colors.faint} align="center">
           Telmoney {Constants.expoConfig?.version} · Telmoney no mueve tu dinero.
         </Text>
@@ -286,12 +319,18 @@ export default function ProfileScreen() {
   );
 }
 
-function Stat({ value, label, onPress }: { value: string; label: string; onPress: () => void }) {
+function Stat({ value, label, onPress }: { value?: string; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.stat, pressed && { opacity: 0.7 }]}>
-      <Text variant="heading" tabular>
-        {value}
-      </Text>
+      {value === undefined ? (
+        <Skeleton>
+          <Bone width={22} height={18} lineHeight={26} />
+        </Skeleton>
+      ) : (
+        <Text variant="heading" tabular>
+          {value}
+        </Text>
+      )}
       <Text variant="footnote" color={colors.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
         {label}
       </Text>

@@ -2,7 +2,7 @@ import type { IncomeSource } from '@/core/api/types';
 
 import type { PlanStatus } from './types';
 
-const planNames: Record<string, string> = { gratis: 'Gratis', starter: 'Starter', pro: 'Pro' };
+const planNames: Record<string, string> = { gratis: 'Gratis', starter: 'Plus', pro: 'Pro' };
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 

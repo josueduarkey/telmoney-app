@@ -5,34 +5,46 @@ import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Button, colors, Icon, icons, radii, spacing, Text } from '@/design';
 import { parseISODate, shortDayLabel, toISODate } from '@/lib/dates';
 
-type Props = { value: string; onChange: (value: string) => void };
+type Props = {
+  value: string | null;
+  onChange: (value: string) => void;
+  /** What the chip says while there is no date. */
+  placeholder?: string;
+  /** Movements cannot be in the future; due dates have no limit ahead. */
+  minimum?: Date;
+  maximum?: Date | null;
+};
 
-export function DateChip({ value, onChange }: Props) {
+export function DateChip({ value, onChange, placeholder = 'Elegir fecha', minimum, maximum = new Date() }: Props) {
+  const start = () => (value ? parseISODate(value) : minimum ?? new Date());
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(() => parseISODate(value));
-  const today = new Date();
+  const [draft, setDraft] = useState(start);
+  const label = value ? shortDayLabel(value) : placeholder;
+  const limits = { minimumDate: minimum, maximumDate: maximum ?? undefined };
 
   const pick = () => {
     if (Platform.OS === 'android') {
       DateTimePickerAndroid.open({
-        value: parseISODate(value),
+        value: start(),
         mode: 'date',
-        maximumDate: today,
+        ...limits,
         onChange: (event, date) => {
           if (event.type === 'set' && date) onChange(toISODate(date));
         },
       });
       return;
     }
-    setDraft(parseISODate(value));
+    setDraft(start());
     setOpen(true);
   };
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Fecha: ${shortDayLabel(value)}. Cambiar`} onPress={pick} style={styles.chip}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Fecha: ${label}. Cambiar`} onPress={pick} style={styles.chip}>
         <Icon name={icons.calendar} size={18} color={colors.muted} />
-        <Text numberOfLines={1}>{shortDayLabel(value)}</Text>
+        <Text numberOfLines={1} color={value ? colors.ink : colors.muted}>
+          {label}
+        </Text>
       </Pressable>
       {Platform.OS === 'ios' ? (
         <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -43,7 +55,7 @@ export function DateChip({ value, onChange }: Props) {
               mode="date"
               display="inline"
               locale="es-SV"
-              maximumDate={today}
+              {...limits}
               accentColor={colors.ink}
               onChange={(_, date) => date && setDraft(date)}
             />

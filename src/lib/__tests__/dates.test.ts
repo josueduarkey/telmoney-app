@@ -1,10 +1,19 @@
-import { dayLabel, greeting, longDate, parseISODate, periodRange, quincena, shortDayLabel, timeOf, toISODate } from '../dates';
+import { addDays, dayLabel, greeting, longDate, parseISODate, periodRange, quincena, shortDayLabel, timeOf, toISODate, untilLabel } from '../dates';
 
 describe('dates', () => {
   const today = new Date(2026, 11, 12);
 
   it('round-trips ISO dates in local time', () => {
     expect(toISODate(parseISODate('2026-12-03T10:00:00'))).toBe('2026-12-03');
+  });
+
+  it('adds days across months', () => {
+    expect(toISODate(addDays(new Date(2026, 11, 31), 1))).toBe('2027-01-01');
+  });
+
+  it('says until when the money has to last', () => {
+    expect(untilLabel('2026-12-24')).toBe('hasta el 24 dic');
+    expect(untilLabel(null)).toBe('hasta fin de mes');
   });
 
   it('labels today, yesterday and older days', () => {

@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { toCents } from '@/lib/money';
+import { errorMessage } from '@/core/api/errors';
+import { debtToBalance, toCents } from '@/lib/money';
 import { isCreditCard, shownBalance, useActiveAccounts, useUpdateAccount } from '@/features/accounts';
 import { AmountSheet } from '@/features/entry';
-import { LoadingState, Text, colors } from '@/design';
-import { View } from 'react-native';
+import { SheetMessage } from '@/design';
 
 export default function EditBalanceSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -12,11 +12,14 @@ export default function EditBalanceSheet() {
   const update = useUpdateAccount();
   const account = accounts.accounts.find((item) => item.id === Number(id));
 
-  if (accounts.isPending || !account) {
+  if (!account) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.surface }}>
-        {accounts.isPending ? <LoadingState /> : <Text variant="callout" color={colors.muted} align="center">No encontramos esa cuenta.</Text>}
-      </View>
+      <SheetMessage
+        error={accounts.error ? errorMessage(accounts.error) : null}
+        onRetry={accounts.refetch}
+        missing={accounts.data ? 'No encontramos esa cuenta' : undefined}
+        onClose={() => router.back()}
+      />
     );
   }
 
@@ -29,7 +32,7 @@ export default function EditBalanceSheet() {
       allowZero
       initialCents={toCents(Math.abs(shownBalance(account)))}
       busy={update.isPending}
-      onSubmit={(amount) => update.run({ id: account.id, changes: { saldo_actual: credit ? -Math.abs(amount) : amount } })}
+      onSubmit={(amount) => update.run({ id: account.id, changes: { saldo_actual: credit ? debtToBalance(amount) : amount } })}
       onClose={() => router.back()}
     />
   );

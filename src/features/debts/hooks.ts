@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type { NewDebt } from '@/core/api/types';
+import type { DebtChanges, NewDebt } from '@/core/api/types';
 import { moneyKeys, queryKeys } from '@/core/query/keys';
 import { useKeyedMutation } from '@/core/query/mutation';
 
-import { createDebt, fetchDebts, payDebt, settleDebt } from './api';
+import { createDebt, deleteDebt, fetchDebts, payDebt, settleDebt, updateDebt } from './api';
 
 export function useDebts() {
   const query = useQuery({ queryKey: queryKeys.debts, queryFn: fetchDebts });
@@ -12,6 +12,19 @@ export function useDebts() {
   const iOwe = query.data?.debo ?? [];
   const sum = (list: typeof owedToMe) => list.reduce((total, debt) => total + debt.pendiente, 0);
   return { ...query, owedToMe, iOwe, owedToMeTotal: sum(owedToMe), iOweTotal: sum(iOwe) };
+}
+
+export function useDebt(id: number) {
+  const query = useDebts();
+  return { ...query, debt: [...query.owedToMe, ...query.iOwe].find((item) => item.id === id) };
+}
+
+export function useUpdateDebt() {
+  return useKeyedMutation(({ id, changes }: { id: number; changes: DebtChanges }, key) => updateDebt(id, changes, key), moneyKeys);
+}
+
+export function useDeleteDebt() {
+  return useKeyedMutation((id: number, key) => deleteDebt(id, key), moneyKeys);
 }
 
 export function useCreateDebt() {

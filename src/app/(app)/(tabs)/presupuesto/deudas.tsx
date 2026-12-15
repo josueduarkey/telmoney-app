@@ -1,22 +1,23 @@
 import { router, Stack } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { errorMessage } from '@/core/api/errors';
 import type { Debt } from '@/core/api/types';
 import { Card, colors, EmptyState, ErrorState, HeaderButton, icons, ListGroup, LoadingState, Money, Screen, SectionHeader, spacing, Text } from '@/design';
-import { DebtRow, useDebts, useSettleDebt } from '@/features/debts';
-import { formatMoney } from '@/lib/money';
+import { DebtRow, useDebts } from '@/features/debts';
 
 const newDebt = () => router.push('/nueva-deuda');
 
-function DebtList({ title, debts, onPress }: { title: string; debts: Debt[]; onPress: (debt: Debt) => void }) {
+const openDebt = (debt: Debt) => router.push({ pathname: '/deuda/[id]', params: { id: String(debt.id) } });
+
+function DebtList({ title, debts }: { title: string; debts: Debt[] }) {
   if (!debts.length) return null;
   return (
     <View style={{ gap: spacing.md }}>
       <SectionHeader title={title} overline />
       <ListGroup>
         {debts.map((debt, index) => (
-          <DebtRow key={debt.id} debt={debt} first={index === 0} onPress={() => onPress(debt)} />
+          <DebtRow key={debt.id} debt={debt} first={index === 0} onPress={() => openDebt(debt)} />
         ))}
       </ListGroup>
     </View>
@@ -25,21 +26,6 @@ function DebtList({ title, debts, onPress }: { title: string; debts: Debt[]; onP
 
 export default function DebtsScreen() {
   const debts = useDebts();
-  const settle = useSettleDebt();
-
-  const openDebt = (debt: Debt) =>
-    Alert.alert(debt.persona, `Pendiente: ${formatMoney(debt.pendiente)}`, [
-      {
-        text: 'Registrar abono',
-        onPress: () => router.push({ pathname: '/abono', params: { kind: 'deuda', id: String(debt.id), title: debt.persona, subtitle: `Pendiente ${formatMoney(debt.pendiente)}` } }),
-      },
-      {
-        text: 'Ya está saldada',
-        onPress: () => settle.run(debt.id).catch((error) => Alert.alert('No se pudo guardar', errorMessage(error))),
-      },
-      { text: 'Cancelar', style: 'cancel' },
-    ]);
-
   const empty = !debts.owedToMe.length && !debts.iOwe.length;
 
   return (
@@ -68,8 +54,8 @@ export default function DebtsScreen() {
                 <Money amount={debts.iOweTotal} variant="heading" />
               </Card>
             </View>
-            <DebtList title="Te deben" debts={debts.owedToMe} onPress={openDebt} />
-            <DebtList title="Debes" debts={debts.iOwe} onPress={openDebt} />
+            <DebtList title="Te deben" debts={debts.owedToMe} />
+            <DebtList title="Debes" debts={debts.iOwe} />
           </>
         )}
       </Screen>

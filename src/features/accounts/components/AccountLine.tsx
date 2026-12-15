@@ -7,15 +7,15 @@ import { colors, ListRow, Money, radii } from '@/design';
 import { accountKindLabel, shownBalance } from '../presentation';
 import { BankMark } from './BankMark';
 
-type Props = { account: Account; first?: boolean; hidden?: boolean };
+type Props = { account: Account; first?: boolean; hidden?: boolean; concealed?: boolean };
 
-export function AccountLine({ account, first, hidden }: Props) {
+export function AccountLine({ account, first, hidden, concealed }: Props) {
   return (
     <ListRow
       first={first}
       chevron
       title={account.nombre}
-      subtitle={accountKindLabel(account)}
+      subtitle={concealed ? `${accountKindLabel(account)} · Oculta en Inicio` : accountKindLabel(account)}
       leading={
         <View style={styles.mark}>
           <BankMark account={account} height={MARK} maxWidth={MARK} />

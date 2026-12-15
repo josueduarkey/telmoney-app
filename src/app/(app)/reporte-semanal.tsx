@@ -4,9 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
 import { formatMoney } from '@/lib/money';
-import { Button, categoryLabel, categoryStyle, colors, ErrorState, HeaderButton, icons, LoadingState, LogoTile, radii, spacing, Text, Toggle } from '@/design';
-import { useWeeklyReport } from '@/features/report';
-import { RequireWhatsApp } from '@/features/session';
+import { categoryLabel, categoryStyle, colors, ErrorState, HeaderButton, icons, LoadingState, LogoTile, radii, spacing, Text } from '@/design';
+import { useWeeklyReport, WeeklyDelivery } from '@/features/report';
+import { RequireWhatsApp, useProfileSettings } from '@/features/session';
 
 export default function WeeklyReportSheet() {
   return (
@@ -18,6 +18,7 @@ export default function WeeklyReportSheet() {
 
 function Report() {
   const week = useWeeklyReport();
+  const delivery = useProfileSettings().data?.reporte_semanal;
   const slices = [...(week.report?.slices ?? [])].sort((a, b) => b.amount - a.amount).slice(0, 3);
 
   return (
@@ -94,31 +95,7 @@ function Report() {
             </View>
           </View>
 
-          <View style={styles.delivery}>
-            <View style={styles.deliveryRow}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text>Por WhatsApp</Text>
-                <Text variant="caption" color={colors.muted}>
-                  Enviar el reporte viene después
-                </Text>
-              </View>
-              <Toggle value={false} disabled onValueChange={() => undefined} />
-            </View>
-            <View style={[styles.deliveryRow, styles.deliveryDivider]}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text>Por correo</Text>
-                <Text variant="caption" color={colors.muted}>
-                  Enviar el reporte viene después
-                </Text>
-              </View>
-              <Toggle value={false} disabled onValueChange={() => undefined} />
-            </View>
-          </View>
-
-          <View style={styles.actions}>
-            <Button label="Enviar prueba" variant="tonal" disabled style={{ flex: 1 }} />
-            <Button label="Guardar" disabled style={{ flex: 1 }} />
-          </View>
+          {delivery ? <WeeklyDelivery settings={delivery} onSaved={() => router.back()} /> : null}
         </ScrollView>
       )}
     </SafeAreaView>
@@ -128,7 +105,7 @@ function Report() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.xl, paddingRight: spacing.md, paddingTop: spacing.lg },
-  body: { flex: 1, padding: spacing.xl, gap: 14 },
+  body: { padding: spacing.xl, gap: 14 },
   preview: { borderWidth: 1, borderColor: colors.line, borderRadius: radii.lg, overflow: 'hidden' },
   previewHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.surfaceAlt, borderBottomWidth: 1, borderBottomColor: colors.line },
   previewBody: { padding: 14, gap: 10 },
@@ -136,8 +113,4 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: 2, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radii.md, backgroundColor: colors.surfaceAlt },
   slice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  delivery: { borderWidth: 1, borderColor: colors.line, borderRadius: radii.lg, overflow: 'hidden' },
-  deliveryRow: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  deliveryDivider: { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.line },
-  actions: { flexDirection: 'row', gap: spacing.sm },
 });

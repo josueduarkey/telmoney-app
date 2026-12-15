@@ -14,6 +14,11 @@ src/
       (tabs)/     NativeTabs; cada pestaña tiene su Stack con título grande
       registro, movimiento/[id]   hojas para crear y editar movimientos
       abono, nueva-meta, nueva-deuda, nuevo-limite   hojas con el teclado de monto
+      meta/[id], deuda/[id]       hojas de detalle, y `editar` dentro de cada una
+      editar-perfil, avisos-cobros, planes   hojas que abre Perfil
+      nueva-categoria, categoria/[id]   crear, renombrar y borrar categorías
+      borrar-cuenta   código por correo, borra los datos en el servidor y después el acceso en Clerk
+      simulador, noche-financiera   módulos de Inicio; se encienden en Perfil
       bienvenida  onboarding: cuentas e ingreso
   core/           infraestructura sin pantallas
     api/          cliente tipado (openapi-fetch), errores, tipos generados
@@ -33,12 +38,13 @@ src/
 - Una feature solo importa de `core/`, `design/`, `lib/` y del `index.ts` de otra feature.
 - Los datos del servidor viven en React Query. Cada escritura invalida las llaves que cambia.
 - Cada escritura pasa por `useKeyedMutation` (`core/query/mutation.ts`): genera la `Idempotency-Key` una vez por acción del usuario, la reusa en los reintentos e invalida las llaves que cambia (`moneyKeys` cuando cambia dinero).
-- Los tipos de `/v1` salen de `docs/api/openapi.json` con `npm run api:types`. `/me` no está en el contrato y se tipa a mano en `features/session/types.ts`.
+- Los tipos de `/v1` salen de `docs/api/openapi.json` con `npm run api:types`. `/me`, `/me/perfil`, `/me/puntaje` y `/me/disponible` no están en el contrato y se tipan a mano en el `types.ts` de su feature.
 - Componentes nativos cuando existen: NativeTabs, headers y buscador del Stack nativo, formSheet, `Alert`, SF Symbols y Material Symbols, y `@expo/ui` (SwiftUI y Jetpack Compose) para el segmentado y el interruptor.
+- Lo que solo vale en un teléfono (módulos encendidos, cuentas ocultas) se guarda en SecureStore por usuario; el servidor no lo conoce.
 
 ## Pruebas
 
-`npm test` corre Jest (jest-expo) sobre la lógica pura: dinero, fechas, teclado, agrupación, quincena, límites, reporte y onboarding. Las pruebas viven en `__tests__/` junto a su módulo.
+`npm test` corre Jest (jest-expo) sobre la lógica pura: dinero, fechas, teclado, agrupación, quincena, límites, reporte, onboarding, avisos, planes, puntaje, simulador y cambios de metas y deudas. Las pruebas viven en `__tests__/` junto a su módulo.
 
 ## Sesión
 

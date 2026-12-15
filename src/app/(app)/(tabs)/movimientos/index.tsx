@@ -4,13 +4,14 @@ import { ActivityIndicator, Platform, SectionList, StyleSheet, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
-import { Button, colors, EmptyState, ErrorState, fonts, icons, LoadingState, spacing, Text, useBottomSpace } from '@/design';
+import { Button, colors, EmptyState, ErrorState, fonts, icons, spacing, Text, useBottomSpace } from '@/design';
 import { useActiveAccounts } from '@/features/accounts';
 import { useCategories } from '@/features/categories';
 import { EntryFab } from '@/features/entry';
 import {
   activeCount,
   clearFeedFilters,
+  FeedSkeleton,
   FeedToolbar,
   groupByDay,
   MovementRow,
@@ -58,7 +59,7 @@ function MovementsContent() {
   );
 
   const empty = feed.isPending ? (
-    <LoadingState />
+    <FeedSkeleton />
   ) : feed.error ? (
     <ErrorState message={errorMessage(feed.error)} onRetry={feed.refetch} />
   ) : filtered ? (

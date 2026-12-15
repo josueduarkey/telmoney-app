@@ -1,6 +1,8 @@
 const weekdays = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
+export const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
 export const monthName = (month: number) => months[month];
 
 export function parseISODate(value: string) {
@@ -69,6 +71,13 @@ export function shortDayLabel(value: string, today = new Date()) {
   if (diff === 1) return `Ayer, ${day}`;
   const year = date.getFullYear() === today.getFullYear() ? '' : ` ${date.getFullYear()}`;
   return `${shortWeekdays[date.getDay()]}, ${day}${year}`;
+}
+
+/** «hasta el 24 dic», the way a sentence about the next income ends. */
+export function untilLabel(value: string | null | undefined) {
+  if (!value) return 'hasta fin de mes';
+  const date = parseISODate(value);
+  return `hasta el ${date.getDate()} ${months[date.getMonth()].slice(0, 3)}`;
 }
 
 export function timeOf(value: string) {

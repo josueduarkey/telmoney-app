@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, Icon, icons, Money, Text } from '@/design';
 
-type Props = { total: number; hidden: boolean; onToggle: () => void };
+type Props = { total: number; hidden: boolean; concealed?: number; onToggle: () => void };
 
-export function BalanceSummary({ total, hidden, onToggle }: Props) {
+export function BalanceSummary({ total, hidden, concealed = 0, onToggle }: Props) {
   return (
     <View style={{ gap: 6 }}>
       <View style={styles.top}>
@@ -24,6 +24,7 @@ export function BalanceSummary({ total, hidden, onToggle }: Props) {
       <Money amount={total} variant="display" hidden={hidden} />
       <Text variant="caption" color={colors.muted}>
         Lo que deberías tener, según lo que anotaste
+        {concealed ? `. Sin contar ${concealed === 1 ? '1 cuenta oculta' : `${concealed} cuentas ocultas`}` : ''}
       </Text>
     </View>
   );

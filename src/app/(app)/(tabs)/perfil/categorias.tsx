@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { errorMessage } from '@/core/api/errors';
-import { comingLater } from '@/lib/later';
+import type { CategoryKind } from '@/core/api/types';
 import { monthName, toISODate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import {
@@ -28,8 +28,6 @@ import { movementCountLabel, totalsByCategory, useCategories } from '@/features/
 import { monthKey, updateFeedFilters, useMovementsInRange } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
 
-type Kind = 'expense' | 'income';
-
 export default function CategoriesScreen() {
   return (
     <RequireWhatsApp message="Conecta WhatsApp para ver tus categorías.">
@@ -39,14 +37,13 @@ export default function CategoriesScreen() {
 }
 
 function Categories() {
-  const [kind, setKind] = useState<Kind>('expense');
+  const [kind, setKind] = useState<CategoryKind>('expense');
   const categories = useCategories();
   const today = new Date();
   const from = toISODate(new Date(today.getFullYear(), today.getMonth(), 1));
   const to = toISODate(today);
   const movements = useMovementsInRange(from, to);
   const month = monthName(today.getMonth());
-  const monthLabel = month.charAt(0).toLocaleUpperCase('es') + month.slice(1);
   const list = kind === 'income' ? categories.income : categories.expense;
   const totals = totalsByCategory(movements.data ?? [], kind);
   const ranked = [...list].sort(
@@ -58,6 +55,8 @@ function Categories() {
     router.navigate('/movimientos');
   };
 
+  const createCategory = () => router.push({ pathname: '/nueva-categoria', params: { kind } });
+
   const refresh = () => Promise.all([categories.refetch(), movements.refetch()]);
   const loading = categories.isPending || movements.isPending;
   const error = categories.error ?? movements.error;
@@ -68,7 +67,7 @@ function Categories() {
         options={{
           title: 'Categorías',
           headerBackTitle: 'Perfil',
-          headerRight: () => <HeaderButton icon={icons.plus} label="Nueva categoría" onPress={() => comingLater('Nueva categoría')} />,
+          headerRight: () => <HeaderButton icon={icons.plus} label="Nueva categoría" onPress={createCategory} />,
         }}
       />
       <Screen refreshing={categories.isRefetching || movements.isRefetching} onRefresh={refresh}>
@@ -88,7 +87,7 @@ function Categories() {
         ) : (
           <View style={{ gap: spacing.sm }}>
             <Text variant="caption" color={colors.muted}>
-              {kind === 'income' ? 'Ingresos' : 'Gastos'} de {monthLabel}
+              {kind === 'income' ? 'Ingresos' : 'Gastos'} de {month}
             </Text>
             <ListGroup>
               {ranked.length ? (
@@ -114,14 +113,25 @@ function Categories() {
                       <Text variant="amount" tabular>
                         {formatMoney(total.amount)}
                       </Text>
-                      <View style={[styles.dot, { backgroundColor: style.solid }]} />
+                      <View style={styles.edit}>
+                        {category.protegida ? null : (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Editar ${categoryLabel(category.nombre)}`}
+                            hitSlop={12}
+                            onPress={() => router.push({ pathname: '/categoria/[id]', params: { id: String(category.id) } })}
+                          >
+                            <Icon name={icons.pencil} size={18} color={colors.muted} />
+                          </Pressable>
+                        )}
+                      </View>
                     </Pressable>
                   );
                 })
               ) : (
                 <EmptyState icon={icons.grid} title="Sin categorías" message="Todavía no hay categorías de este tipo." />
               )}
-              <Pressable accessibilityRole="button" onPress={() => comingLater('Crear categoría')} style={({ pressed }) => [styles.create, pressed && { opacity: 0.7 }]}>
+              <Pressable accessibilityRole="button" onPress={createCategory} style={({ pressed }) => [styles.create, pressed && { opacity: 0.7 }]}>
                 <View style={styles.createMark}>
                   <Icon name={icons.plus} size={20} />
                 </View>
@@ -129,7 +139,7 @@ function Categories() {
               </Pressable>
             </ListGroup>
             <Text variant="footnote" color={colors.muted}>
-              Toca una categoría para ver sus movimientos. Crear una categoría nueva viene después.
+              Toca una categoría para ver sus movimientos, o el lápiz para cambiarla.
             </Text>
           </View>
         )}
@@ -141,7 +151,7 @@ function Categories() {
 const styles = StyleSheet.create({
   row: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.line },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  edit: { width: 20, alignItems: 'center' },
   create: { minHeight: 56, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.line },
   createMark: {
     width: 40,

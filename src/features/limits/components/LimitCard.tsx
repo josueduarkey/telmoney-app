@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import type { Limit } from '@/core/api/types';
-import { Card, categoryStyle, colors, ProgressBar, spacing, Text } from '@/design';
+import { Card, categoryLabel, categoryStyle, colors, ProgressBar, spacing, Text } from '@/design';
 import { formatMoney } from '@/lib/money';
 
 import { limitUsage } from '../usage';
@@ -10,7 +10,7 @@ const periods: Record<string, string> = { semana: 'esta semana', mes: 'este mes'
 
 export function LimitCard({ limit, onPress }: { limit: Limit; onPress?: () => void }) {
   const usage = limitUsage(limit);
-  const name = limit.categoria ?? 'Todo el gasto';
+  const name = categoryLabel(limit.categoria) || 'Todo el gasto';
   const color = usage.over ? colors.danger : usage.ratio > 0.8 ? '#D9A406' : categoryStyle(limit.categoria).solid;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.85 }}>

@@ -5,6 +5,7 @@ import type { NewAccount } from '@/core/api/types';
 import { Field, Segmented } from '@/design';
 import { useCreateAccount } from '@/features/accounts';
 import { AmountSheet } from '@/features/entry';
+import { debtToBalance } from '@/lib/money';
 
 type Kind = NonNullable<NewAccount['tipo']>;
 
@@ -22,12 +23,12 @@ export default function NewAccountSheet() {
   return (
     <AmountSheet
       title="Nueva cuenta"
-      subtitle="¿Cuánto tienes ahí ahora?"
+      subtitle={kind === 'card' ? '¿Cuánto debes ahora?' : '¿Cuánto tienes ahí ahora?'}
       submitLabel="Agregar cuenta"
       allowZero
       canSubmit={name.trim().length > 0}
       busy={create.isPending}
-      onSubmit={(amount) => create.run({ nombre: name.trim(), tipo: kind, saldo: amount })}
+      onSubmit={(amount) => create.run({ nombre: name.trim(), tipo: kind, saldo: kind === 'card' ? debtToBalance(amount) : amount })}
       onClose={() => router.back()}
     >
       <Field label="Nombre" value={name} onChangeText={setName} placeholder="Agrícola, Cuscatlán, Efectivo" maxLength={30} />
