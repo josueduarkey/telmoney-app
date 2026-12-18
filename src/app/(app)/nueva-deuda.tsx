@@ -28,7 +28,7 @@ export default function NewDebtSheet() {
           <View style={{ flex: 1 }}>
             <Text>Fue un préstamo</Text>
             <Text variant="caption" color={colors.muted}>
-              El dinero salió o entró a tu cuenta.
+              El dinero salió de tu cuenta o ingresó a ella.
             </Text>
           </View>
           <Toggle value={loan} onValueChange={setLoan} />

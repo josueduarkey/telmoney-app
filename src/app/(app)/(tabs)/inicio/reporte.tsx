@@ -38,7 +38,7 @@ export default function WeeklyReportScreen() {
       {income > 0 ? (
         <Card tone="brand" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text variant="callout" color={colors.brandDark}>
-            Te entraron
+            Ingresos
           </Text>
           <Text variant="amount" color={colors.brandDark} tabular>
             {formatMoney(income)}

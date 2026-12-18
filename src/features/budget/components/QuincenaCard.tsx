@@ -36,7 +36,7 @@ export function QuincenaCard({ summary }: { summary: PeriodSummary }) {
         <View style={{ flex: Math.max(0.0001, 1 - widths.spent - widths.due) }} />
       </View>
       <View style={styles.stats}>
-        <StatChip label="Te entra" amount={summary.income} dot={colors.brand} />
+        <StatChip label="Ingresos" amount={summary.income} dot={colors.brand} />
         <StatChip label="Gastado" amount={summary.spent} dot={colors.ink} />
         <StatChip label="Por cobrar" amount={summary.pendingTotal} dot={colors.accent} />
       </View>

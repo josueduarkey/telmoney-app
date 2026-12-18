@@ -35,7 +35,7 @@ function Report() {
       ) : (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body}>
           <Text variant="body" color={colors.muted}>
-            Así se ve tu resumen de los últimos 7 días: cuánto gastaste, en qué y cuánto te entró.
+            Así se ve tu resumen de los últimos 7 días: cuánto gastaste, en qué y cuánto ingresó.
           </Text>
           <View style={styles.preview}>
             <View style={styles.previewHead}>
@@ -61,7 +61,7 @@ function Report() {
                 </View>
                 <View style={[styles.stat, { backgroundColor: colors.brandTint }]}>
                   <Text variant="footnote" color={colors.brandDark}>
-                    Te entró
+                    Ingresos
                   </Text>
                   <Text variant="heading" color={colors.brandDark} tabular>
                     {formatMoney(week.income)}

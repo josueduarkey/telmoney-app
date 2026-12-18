@@ -10,7 +10,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_PASSWORD = 8;
 
 const pendingSignIn: Record<string, string> = {
-  needs_second_factor: 'Tu cuenta tiene verificación en dos pasos. Entra desde telmoney.app para completarla.',
+  needs_second_factor: 'Tu cuenta tiene verificación en dos pasos. Inicia sesión en telmoney.app para completarla.',
   needs_client_trust: 'Clerk pide confirmar este dispositivo. Revisa tu correo e intenta de nuevo.',
   needs_new_password: 'Tienes que cambiar tu contraseña en telmoney.app antes de entrar.',
 };

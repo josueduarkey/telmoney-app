@@ -27,7 +27,7 @@ export default function DebtSheet() {
 
   const pending = formatMoney(debt.pendiente);
   const confirmSettle = () =>
-    Alert.alert('¿Ya se saldó?', `Anotamos ${pending} ${debt.direccion === 'me_deben' ? 'que entran a' : 'que salen de'} tu cuenta principal.`, [
+    Alert.alert('¿Ya se saldó?', `Anotamos ${pending} ${debt.direccion === 'me_deben' ? 'que ingresan a' : 'que salen de'} tu cuenta principal.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Sí, ya está',
