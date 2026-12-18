@@ -1,13 +1,14 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
+import { useOpenOnce } from '@/core/navigation/useOpenOnce';
 import type { Movement, MovementType, NewMovement } from '@/core/api/types';
 import { Button, colors, fonts, HeaderButton, icons, radii, Segmented, spacing, Text } from '@/design';
 import { useActiveAccounts } from '@/features/accounts';
-import { useCategories } from '@/features/categories';
+import { forgetCreatedCategory, useCategories, useCreatedCategory } from '@/features/categories';
 import { toCents } from '@/lib/money';
 
 import { entryError, entryHint } from '../hint';
@@ -48,6 +49,20 @@ export function MovementForm({ title, initial, busy, onSubmit, onClose, onDelete
   const [error, setError] = useState<string | null>(null);
 
   const list = form.type === 'income' ? categories.income : categories.expense;
+  const created = useCreatedCategory();
+  const gate = useOpenOnce();
+  const { setCategoryId } = form;
+
+  useEffect(() => forgetCreatedCategory, []);
+
+  useEffect(() => {
+    if (created == null || !list.some((category) => category.id === created)) return;
+    setCategoryId(created);
+    forgetCreatedCategory();
+  }, [created, list, setCategoryId]);
+
+  const createCategory = () =>
+    gate.open({ pathname: '/nueva-categoria', params: { kind: form.type === 'income' ? 'income' : 'expense', pick: '1' } }, 'nueva-categoria');
   const nameOf = (id: number | null) => accounts.find((account) => account.id === id)?.nombre;
   const details = {
     type: form.type,
@@ -110,7 +125,7 @@ export function MovementForm({ title, initial, busy, onSubmit, onClose, onDelete
         </>
       ) : (
         <>
-          <CategoryPicker categories={list} value={form.categoryId} onChange={form.setCategoryId} />
+          <CategoryPicker categories={list} value={form.categoryId} onChange={form.setCategoryId} onCreate={createCategory} />
           <AccountPicker accounts={accounts} value={form.accountId} onChange={form.setAccountId} />
         </>
       )}

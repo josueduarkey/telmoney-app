@@ -1,11 +1,11 @@
 import type { Category } from '@/core/api/types';
-import { categoryLabel, categoryStyle, Chip } from '@/design';
+import { categoryLabel, categoryStyle, Chip, colors, icons } from '@/design';
 
 import { PickerRow, useRevealSelected } from './PickerRow';
 
-type Props = { categories: Category[]; value: number | null; onChange: (id: number) => void };
+type Props = { categories: Category[]; value: number | null; onChange: (id: number) => void; onCreate?: () => void };
 
-export function CategoryPicker({ categories, value, onChange }: Props) {
+export function CategoryPicker({ categories, value, onChange, onCreate }: Props) {
   const { scrollRef, reveal } = useRevealSelected();
   return (
     <PickerRow scrollRef={scrollRef}>
@@ -23,6 +23,7 @@ export function CategoryPicker({ categories, value, onChange }: Props) {
           />
         );
       })}
+      {onCreate ? <Chip label="Nueva" accessibilityLabel="Nueva categoría" outline icon={icons.plus} iconColor={colors.ink} onPress={onCreate} /> : null}
     </PickerRow>
   );
 }
