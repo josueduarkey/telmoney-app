@@ -15,11 +15,13 @@ import {
   FeedToolbar,
   groupByDay,
   MovementRow,
+  needsWholePeriod,
   periodTotal,
   toQuery,
   typeLabels,
   useFeedFilters,
   useMovementFeed,
+  useRefinedMovements,
 } from '@/features/movements';
 import { RequireWhatsApp } from '@/features/session';
 import { formatMoney } from '@/lib/money';
@@ -29,11 +31,20 @@ function MovementsContent() {
   const bottomSpace = useBottomSpace();
   const filters = useFeedFilters();
   const search = useDeferredValue(filters.search);
-  const feed = useMovementFeed(toQuery({ ...filters, search }));
+  const query = toQuery({ ...filters, search });
+  const whole = needsWholePeriod(filters);
+  const paged = useMovementFeed(query, !whole);
+  const refined = useRefinedMovements(query, filters, whole);
+  const feed = whole ? { ...refined, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: () => undefined } : paged;
   const categories = useCategories();
   const { accounts } = useActiveAccounts();
   const movements = feed.data ?? [];
-  const sections = groupByDay(movements);
+  const sorted = filters.order !== 'recent';
+  const sections = sorted
+    ? movements.length
+      ? [{ title: filters.order === 'highest' ? 'De mayor a menor monto' : 'De menor a mayor monto', total: periodTotal(movements), data: movements }]
+      : []
+    : groupByDay(movements);
   const filtered = activeCount(filters) > 0;
 
   const labels = {

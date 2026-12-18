@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { useOpenOnce } from '@/core/navigation/useOpenOnce';
 import { categoryLabel, colors, fonts, Icon, icons, radii, spacing, Text } from '@/design';
 
-import { activeCount, clearFeedFilters, monthOptions, updateFeedFilters, type FeedFilters } from '../filters';
+import { activeCount, amountLabels, clearFeedFilters, monthOptions, orderLabels, updateFeedFilters, type FeedFilters } from '../filters';
 
 type Labels = { type?: string; category?: string; account?: string };
 
@@ -16,6 +16,8 @@ export function FeedToolbar({ filters, labels }: Props) {
     labels.type ? { key: 'type', label: labels.type, clear: { type: undefined } } : null,
     labels.category ? { key: 'category', label: categoryLabel(labels.category), clear: { categoryId: undefined } } : null,
     labels.account ? { key: 'account', label: labels.account, clear: { accountId: undefined } } : null,
+    filters.amount ? { key: 'amount', label: amountLabels[filters.amount], clear: { amount: undefined } } : null,
+    filters.order !== 'recent' ? { key: 'order', label: orderLabels[filters.order], clear: { order: 'recent' as const } } : null,
   ].filter((chip) => chip != null);
 
   return (

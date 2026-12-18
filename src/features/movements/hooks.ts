@@ -5,17 +5,19 @@ import type { Movement, MovementChanges, NewMovement } from '@/core/api/types';
 import { moneyKeys, queryKeys } from '@/core/query/keys';
 import { useKeyedMutation } from '@/core/query/mutation';
 
-import { createMovement, deleteMovement, fetchMovements, updateMovement, type MovementFilters } from './api';
+import { createMovement, deleteMovement, fetchMovements, MAX_PAGE_SIZE, updateMovement, type MovementFilters } from './api';
+import { refine, type FeedFilters } from './filters';
 
 type Page = Awaited<ReturnType<typeof fetchMovements>>;
 
-export function useMovementFeed(filters: MovementFilters) {
+export function useMovementFeed(filters: MovementFilters, enabled = true) {
   return useInfiniteQuery({
     queryKey: queryKeys.movements(filters),
     queryFn: ({ pageParam }) => fetchMovements(filters, pageParam),
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (last) => (last.hay_mas ? last.movimientos.at(-1)?.id : undefined),
     select: (data) => data.pages.flatMap((page) => page.movimientos),
+    enabled,
   });
 }
 
@@ -23,12 +25,22 @@ async function fetchAllMovements(filters: MovementFilters) {
   const items: Movement[] = [];
   let before: number | undefined;
   for (let page = 0; page < 10; page++) {
-    const result = await fetchMovements(filters, before);
+    const result = await fetchMovements(filters, before, MAX_PAGE_SIZE);
     items.push(...result.movimientos);
     if (!result.hay_mas) break;
     before = result.movimientos.at(-1)?.id;
   }
   return items;
+}
+
+/** Every movement of the query, narrowed by amount and sorted the way the filters say. */
+export function useRefinedMovements(filters: MovementFilters, feed: FeedFilters, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.movements({ ...filters, all: true }),
+    queryFn: () => fetchAllMovements(filters),
+    select: (movements) => refine(movements, feed),
+    enabled,
+  });
 }
 
 export function useMovementsInRange(from: string, to: string) {

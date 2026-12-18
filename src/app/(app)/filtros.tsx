@@ -7,7 +7,21 @@ import type { MovementType } from '@/core/api/types';
 import { Button, categoryLabel, categoryStyle, Chip, colors, fonts, HeaderButton, Icon, icons, radii, spacing, Text } from '@/design';
 import { BankMark, bankLogo, useActiveAccounts } from '@/features/accounts';
 import { useCategories } from '@/features/categories';
-import { clearFeedFilters, monthOptions, toQuery, typeLabels, updateFeedFilters, useFeedFilters, useMovementFeed } from '@/features/movements';
+import {
+  amountLabels,
+  clearFeedFilters,
+  monthOptions,
+  needsWholePeriod,
+  orderLabels,
+  toQuery,
+  typeLabels,
+  updateFeedFilters,
+  useFeedFilters,
+  useMovementFeed,
+  useRefinedMovements,
+  type AmountRange,
+  type FeedOrder,
+} from '@/features/movements';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -108,14 +122,18 @@ export default function FiltersSheet() {
   const filters = useFeedFilters();
   const categories = useCategories();
   const { accounts } = useActiveAccounts();
-  const feed = useMovementFeed(toQuery(filters));
-  const count = feed.data?.length ?? 0;
-  const seeLabel = feed.isPending || feed.hasNextPage ? 'Ver movimientos' : count ? `Ver ${count} ${count === 1 ? 'movimiento' : 'movimientos'}` : 'Sin resultados';
+  const query = toQuery(filters);
+  const whole = needsWholePeriod(filters);
+  const paged = useMovementFeed(query, !whole);
+  const refined = useRefinedMovements(query, filters, whole);
+  const count = (whole ? refined.data : paged.data)?.length ?? 0;
+  const counting = whole ? refined.isPending : paged.isPending || paged.hasNextPage;
+  const seeLabel = counting ? 'Ver movimientos' : count ? `Ver ${count} ${count === 1 ? 'movimiento' : 'movimientos'}` : 'Sin resultados';
   const list = filters.type === 'income' ? categories.income : filters.type === 'expense' ? categories.expense : categories.all;
   const [picker, setPicker] = useState<'category' | 'account' | null>(null);
   const [categoryQuery, setCategoryQuery] = useState('');
   const [accountQuery, setAccountQuery] = useState('');
-  const canClear = filters.type != null || filters.categoryId != null || filters.accountId != null;
+  const canClear = filters.type != null || filters.categoryId != null || filters.accountId != null || filters.amount != null || filters.order !== 'recent';
 
   useEffect(() => {
     Keyboard.dismiss();
@@ -245,6 +263,18 @@ export default function FiltersSheet() {
             ) : null}
           </CompactSelect>
         ) : null}
+
+        <Section title="MONTO">
+          {(Object.keys(amountLabels) as AmountRange[]).map((range) => (
+            <Chip key={range} label={amountLabels[range]} selected={filters.amount === range} onPress={() => updateFeedFilters({ amount: toggle(filters.amount, range) })} />
+          ))}
+        </Section>
+
+        <Section title="ORDENAR">
+          {(Object.keys(orderLabels) as FeedOrder[]).map((order) => (
+            <Chip key={order} label={orderLabels[order]} selected={filters.order === order} onPress={() => updateFeedFilters({ order })} />
+          ))}
+        </Section>
       </ScrollView>
 
       <View style={styles.actions}>

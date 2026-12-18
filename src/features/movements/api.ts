@@ -12,12 +12,15 @@ export type MovementFilters = {
 
 export const PAGE_SIZE = 50;
 
-export function fetchMovements(filters: MovementFilters, before?: number) {
+/** The most the API gives in one page. */
+export const MAX_PAGE_SIZE = 200;
+
+export function fetchMovements(filters: MovementFilters, before?: number, limit = PAGE_SIZE) {
   return unwrap(
     api.GET('/v1/me/movimientos', {
       params: {
         query: {
-          limite: PAGE_SIZE,
+          limite: limit,
           antes: before,
           desde: filters.from,
           hasta: filters.to,
