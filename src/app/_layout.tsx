@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AppProviders } from '@/core/providers/AppProviders';
+import { Splash } from '@/design';
 import { useAppFonts } from '@/design/fonts';
 
 SplashScreen.preventAutoHideAsync();
@@ -11,13 +12,14 @@ SplashScreen.preventAutoHideAsync();
 function RootNavigator() {
   const { isLoaded, isSignedIn } = useAuth();
   const fontsReady = useAppFonts();
-  const ready = isLoaded && fontsReady;
 
+  // The native splash covers the fonts; the session can take longer, and the green screen keeps it company.
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+    if (fontsReady) SplashScreen.hideAsync();
+  }, [fontsReady]);
 
-  if (!ready) return null;
+  if (!fontsReady) return null;
+  if (!isLoaded) return <Splash />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
