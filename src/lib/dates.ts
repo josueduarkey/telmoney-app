@@ -73,6 +73,15 @@ export function shortDayLabel(value: string, today = new Date()) {
   return `${shortWeekdays[date.getDay()]}, ${day}${year}`;
 }
 
+/** «del 3 dic al 15 dic», for a range someone picked. */
+export function rangeLabel(from: string, to: string) {
+  const day = (value: string) => {
+    const date = parseISODate(value);
+    return `${date.getDate()} ${months[date.getMonth()].slice(0, 3)}`;
+  };
+  return from === to ? `el ${day(from)}` : `del ${day(from)} al ${day(to)}`;
+}
+
 /** «hasta el 24 dic», the way a sentence about the next income ends. */
 export function untilLabel(value: string | null | undefined) {
   if (!value) return 'hasta fin de mes';

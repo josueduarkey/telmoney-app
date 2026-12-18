@@ -10,9 +10,11 @@ type Props = {
   selected: string | null;
   size?: number;
   thickness?: number;
+  /** Replaces the period's caption, as for a picked range. */
+  caption?: string;
 };
 
-export function SpendingDonut({ period, spending, selected, size, thickness }: Props) {
+export function SpendingDonut({ period, spending, selected, size, thickness, caption }: Props) {
   const current = spending.slices.find((slice) => slice.name === selected);
   return (
     <Donut
@@ -23,7 +25,7 @@ export function SpendingDonut({ period, spending, selected, size, thickness }: P
     >
       <Money amount={current?.amount ?? spending.total} variant="title" />
       <Text variant="caption" color={colors.muted} align="center" style={{ maxWidth: 150 }}>
-        {current ? `${percent(current.share)} · ${categoryLabel(current.name)}` : periodCaption(period, spending.total)}
+        {current ? `${percent(current.share)} · ${categoryLabel(current.name)}` : (caption ?? periodCaption(period, spending.total))}
       </Text>
     </Donut>
   );

@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 
 import { monthKey, spendingByCategory, updateFeedFilters, useMovementsInRange, type CategorySlice } from '@/features/movements';
-import { monthName, periodRange, quincena, type SpendingPeriod } from '@/lib/dates';
+import { monthName, periodRange, quincena, rangeLabel, type SpendingPeriod } from '@/lib/dates';
+
+export type DateRange = { from: string; to: string };
 
 export const spendingPeriods: { value: SpendingPeriod; label: string }[] = [
   { value: 'day', label: 'Hoy' },
@@ -20,8 +22,11 @@ export function periodCaption(period: SpendingPeriod, total: number, today = new
 
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
-export function useSpending(period: SpendingPeriod) {
-  const range = periodRange(period);
+export const rangeCaption = (range: DateRange) => `gastados ${rangeLabel(range.from, range.to)}`;
+
+/** The spending of a period, or of the days someone picked when `custom` is given. */
+export function useSpending(period: SpendingPeriod, custom?: DateRange) {
+  const range = custom ?? periodRange(period);
   const movements = useMovementsInRange(range.from, range.to);
   return { range, movements, spending: spendingByCategory(movements.data ?? []) };
 }

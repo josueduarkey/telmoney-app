@@ -13,9 +13,11 @@ type Props = {
   /** Movements cannot be in the future; due dates have no limit ahead. */
   minimum?: Date;
   maximum?: Date | null;
+  /** How screen readers name the date, «Fecha» unless said. */
+  name?: string;
 };
 
-export function DateChip({ value, onChange, placeholder = 'Elegir fecha', minimum, maximum = new Date() }: Props) {
+export function DateChip({ value, onChange, placeholder = 'Elegir fecha', minimum, maximum = new Date(), name = 'Fecha' }: Props) {
   const start = () => (value ? parseISODate(value) : minimum ?? new Date());
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(start);
@@ -40,7 +42,7 @@ export function DateChip({ value, onChange, placeholder = 'Elegir fecha', minimu
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Fecha: ${label}. Cambiar`} onPress={pick} style={styles.chip}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${name}: ${label}. Cambiar`} onPress={pick} style={styles.chip}>
         <Icon name={icons.calendar} size={18} color={colors.muted} />
         <Text numberOfLines={1} color={value ? colors.ink : colors.muted}>
           {label}

@@ -8,3 +8,4 @@ export { MovementForm } from './components/MovementForm';
 export { AmountSheet } from './components/AmountSheet';
 export { DueDateField } from './components/DueDateField';
 export { EntryFab } from './components/EntryFab';
+export { DateChip } from './components/DateChip';
