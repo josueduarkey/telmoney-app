@@ -7,18 +7,17 @@ import { errorMessage, isUnauthorized } from '@/core/api/errors';
 import { fittedSheetOptions as fitted, sheetOptions as sheet } from '@/core/navigation/options';
 import { Button, colors, ErrorState, Screen, spacing } from '@/design';
 import { HomeSkeleton } from '@/features/home';
-import { useConnectLater, useMe } from '@/features/session';
+import { useMe } from '@/features/session';
 
 export default function AppLayout() {
   const me = useMe();
-  const connect = useConnectLater();
   const { signOut } = useAuth();
 
   useEffect(() => {
     if (me.error) console.warn('GET /me', me.error);
   }, [me.error]);
 
-  if (!me.data || connect.isPending) {
+  if (!me.data) {
     if (!me.error) {
       // Most people land on Inicio, so the wait already looks like it.
       return (
@@ -38,20 +37,20 @@ export default function AppLayout() {
     );
   }
 
-  const linked = me.data.vinculado;
-  const askToConnect = !linked && !connect.later;
+  // A profile exists once WhatsApp is connected or the person chose to use the app without it.
+  const hasProfile = me.data.vinculado;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
       {/* The router opens the first route by file order, not by this order, so each side names the other. */}
-      <Stack.Protected guard={askToConnect} redirectTo="(tabs)">
+      <Stack.Protected guard={!hasProfile} redirectTo="(tabs)">
         <Stack.Screen name="conectar" />
       </Stack.Protected>
-      <Stack.Protected guard={!askToConnect} redirectTo="conectar">
+      <Stack.Protected guard={hasProfile} redirectTo="conectar">
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
       <Stack.Screen name="borrar-cuenta" options={sheet} />
-      <Stack.Protected guard={linked}>
+      <Stack.Protected guard={hasProfile}>
         <Stack.Screen name="registro" options={sheet} />
         <Stack.Screen name="movimiento/[id]/index" options={fitted} />
         <Stack.Screen name="movimiento/[id]/editar" options={sheet} />

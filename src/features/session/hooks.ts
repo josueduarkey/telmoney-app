@@ -7,11 +7,43 @@ import { env } from '@/core/config/env';
 import { queryKeys } from '@/core/query/keys';
 import { useKeyedMutation } from '@/core/query/mutation';
 
-import { fetchMe, fetchProfileSettings, requestLinkCode, unlinkWhatsApp, updateProfile } from './api';
-import type { ProfileChanges } from './types';
+import { fetchMe, fetchProfileSettings, requestLinkCode, startProfile, unlinkWhatsApp, updateProfile } from './api';
+import { hasWhatsApp, withoutRefusedField } from './profile';
+import type { ProfileChanges, StartProfile } from './types';
 
 export function useMe(enabled = true) {
   return useQuery({ queryKey: queryKeys.me, queryFn: fetchMe, enabled });
+}
+
+export function useHasWhatsApp() {
+  return hasWhatsApp(useMe().data);
+}
+
+/**
+ * Starts the profile without WhatsApp and puts it in the cache, so the app opens Inicio without asking again.
+ * If the server refuses the name or the time zone, it starts again without it.
+ */
+export function useStartWithoutWhatsApp() {
+  const client = useQueryClient();
+  const start = useKeyedMutation((body: StartProfile, key) => startProfile(body, key), []);
+  return {
+    ...start,
+    run: async (body: StartProfile) => {
+      let attempt = body;
+      for (;;) {
+        try {
+          const me = await start.run(attempt);
+          client.setQueryData(queryKeys.me, me);
+          return me;
+        } catch (error) {
+          // Each retry drops one field, so this stops after two at most.
+          const retry = withoutRefusedField(attempt, error);
+          if (!retry) throw error;
+          attempt = retry;
+        }
+      }
+    },
+  };
 }
 
 export function useProfileSettings(enabled = true) {

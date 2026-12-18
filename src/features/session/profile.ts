@@ -1,6 +1,7 @@
+import { isApiError } from '@/core/api/errors';
 import type { IncomeSource } from '@/core/api/types';
 
-import type { PlanStatus } from './types';
+import type { Me, PlanStatus, StartProfile } from './types';
 
 const planNames: Record<string, string> = { gratis: 'Gratis', starter: 'Plus', pro: 'Pro' };
 
@@ -54,4 +55,31 @@ export function nameInitials(name: string | null | undefined) {
     .map((word) => word.charAt(0).toLocaleUpperCase('es'))
     .join('');
   return initials || 'T';
+}
+
+/** True once the profile has a WhatsApp number. A profile started in the app has none until it connects one. */
+export const hasWhatsApp = (me: Me | undefined) => !!(me?.vinculado && me.usuario.whatsapp);
+
+const MAX_NAME = 60;
+
+/** The name from the sign-in and the phone's time zone, leaving out what is missing. */
+export function startProfileBody(name: string | null | undefined, timeZone: string | null | undefined): StartProfile {
+  const body: StartProfile = {};
+  const trimmed = (name ?? '').trim().slice(0, MAX_NAME).trim();
+  if (trimmed) body.nombre = trimmed;
+  if (timeZone) body.zona = timeZone;
+  return body;
+}
+
+/**
+ * The same body without the field the server refused (422), or null when the error is about something else.
+ * Name and zone are only extras: without them the server uses its defaults, so a refusal must not block the start.
+ */
+export function withoutRefusedField(body: StartProfile, error: unknown): StartProfile | null {
+  if (!isApiError(error) || error.status !== 422) return null;
+  if (error.field !== 'nombre' && error.field !== 'zona') return null;
+  if (body[error.field] === undefined) return null;
+  const rest = { ...body };
+  delete rest[error.field];
+  return rest;
 }
