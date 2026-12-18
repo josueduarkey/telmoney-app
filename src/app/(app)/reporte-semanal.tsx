@@ -6,7 +6,7 @@ import { errorMessage } from '@/core/api/errors';
 import { formatMoney } from '@/lib/money';
 import { categoryLabel, categoryStyle, colors, ErrorState, HeaderButton, icons, LoadingState, LogoTile, radii, spacing, Text } from '@/design';
 import { useWeeklyReport, WeeklyDelivery } from '@/features/report';
-import { RequireWhatsApp, useProfileSettings } from '@/features/session';
+import { RequireWhatsApp, useHasWhatsApp, useProfileSettings } from '@/features/session';
 
 export default function WeeklyReportSheet() {
   return (
@@ -19,6 +19,7 @@ export default function WeeklyReportSheet() {
 function Report() {
   const week = useWeeklyReport();
   const delivery = useProfileSettings().data?.reporte_semanal;
+  const whatsapp = useHasWhatsApp();
   const slices = [...(week.report?.slices ?? [])].sort((a, b) => b.amount - a.amount).slice(0, 3);
 
   return (
@@ -95,7 +96,7 @@ function Report() {
             </View>
           </View>
 
-          {delivery ? <WeeklyDelivery settings={delivery} onSaved={() => router.back()} /> : null}
+          {delivery ? <WeeklyDelivery settings={delivery} connected={whatsapp} onSaved={() => router.back()} /> : null}
         </ScrollView>
       )}
     </SafeAreaView>

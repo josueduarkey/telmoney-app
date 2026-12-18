@@ -9,9 +9,10 @@ import { useUpdateProfile, type WeeklyReportSettings } from '@/features/session'
 import { useSendTestReport } from '../hooks';
 import { arrivalLabel } from '../schedule';
 
-type Props = { settings: WeeklyReportSettings; onSaved: () => void };
+/** `connected` is false while the profile has no WhatsApp: the choice is saved and starts once it connects. */
+type Props = { settings: WeeklyReportSettings; connected: boolean; onSaved: () => void };
 
-export function WeeklyDelivery({ settings, onSaved }: Props) {
+export function WeeklyDelivery({ settings, connected, onSaved }: Props) {
   const update = useUpdateProfile();
   const test = useSendTestReport();
   const [active, setActive] = useState(settings.whatsapp);
@@ -39,7 +40,7 @@ export function WeeklyDelivery({ settings, onSaved }: Props) {
         <View style={{ flex: 1, gap: 2 }}>
           <Text>Por WhatsApp</Text>
           <Text variant="caption" color={colors.muted}>
-            {active ? arrivalLabel(settings) : 'No te lo mandamos'}
+            {!connected ? 'Conecta tu WhatsApp en Perfil para recibirlo' : active ? arrivalLabel(settings) : 'No te lo mandamos'}
           </Text>
         </View>
         <Toggle value={active} onValueChange={setActive} />
@@ -51,7 +52,9 @@ export function WeeklyDelivery({ settings, onSaved }: Props) {
         </Text>
       ) : null}
       <View style={styles.actions}>
-        <Button label="Enviar prueba" variant="tonal" loading={test.isPending} onPress={() => attempt(() => test.run(null))} style={{ flex: 1 }} />
+        {connected ? (
+          <Button label="Enviar prueba" variant="tonal" loading={test.isPending} onPress={() => attempt(() => test.run(null))} style={{ flex: 1 }} />
+        ) : null}
         <Button label="Guardar" loading={update.isPending} disabled={active === settings.whatsapp} onPress={save} style={{ flex: 1 }} />
       </View>
     </View>

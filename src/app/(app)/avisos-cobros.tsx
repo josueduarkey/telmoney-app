@@ -6,7 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/core/api/errors';
 import { Button, Chip, colors, Feedback, HeaderButton, icons, SheetMessage, spacing, Text, Toggle } from '@/design';
-import { alertDayLabel, alertDayOptions, MAX_ALERT_DAYS, toggleAlertDay, useProfileSettings, useUpdateProfile, type PaymentAlerts } from '@/features/session';
+import {
+  alertDayLabel,
+  alertDayOptions,
+  MAX_ALERT_DAYS,
+  toggleAlertDay,
+  useHasWhatsApp,
+  useProfileSettings,
+  useUpdateProfile,
+  type PaymentAlerts,
+} from '@/features/session';
 
 export default function PaymentAlertsSheet() {
   const settings = useProfileSettings();
@@ -18,6 +27,7 @@ export default function PaymentAlertsSheet() {
 
 function AlertsForm({ initial }: { initial: PaymentAlerts }) {
   const update = useUpdateProfile();
+  const whatsapp = useHasWhatsApp();
   const [active, setActive] = useState(initial.activo);
   const [days, setDays] = useState(initial.dias);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +55,7 @@ function AlertsForm({ initial }: { initial: PaymentAlerts }) {
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="bodyStrong">Avisarme antes de cada cobro</Text>
           <Text variant="caption" color={colors.muted}>
-            Te escribimos por WhatsApp.
+            {whatsapp ? 'Te escribimos por WhatsApp.' : 'Llegan por WhatsApp. Conéctalo en Perfil para recibirlos.'}
           </Text>
         </View>
         <Toggle value={active} onValueChange={setActive} />
