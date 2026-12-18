@@ -39,4 +39,8 @@ export const icons = {
   sparkle: icon('sun.max', 'light_mode'),
   moon: icon('moon', 'bedtime'),
   cart: icon('cart', 'shopping_cart'),
+  phone: icon('iphone', 'smartphone'),
+  mic: icon('mic', 'mic'),
+  camera: icon('camera', 'photo_camera'),
+  help: icon('questionmark.circle', 'help'),
 } satisfies Record<string, IconName>;
