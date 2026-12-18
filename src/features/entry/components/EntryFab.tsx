@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useOpenOnce } from '@/core/navigation/useOpenOnce';
@@ -7,10 +6,10 @@ import { colors, Icon, icons, spacing, useBottomSpace } from '@/design';
 
 const SIZE = 56;
 
-export function EntryFab({ once }: { once?: boolean }) {
+export function EntryFab() {
   const bottomSpace = useBottomSpace();
   const gate = useOpenOnce();
-  const disabled = once && gate.disabled;
+  const disabled = gate.disabled;
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,8 +18,7 @@ export function EntryFab({ once }: { once?: boolean }) {
       disabled={disabled}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        if (once) gate.open('/registro', 'registro');
-        else router.push('/registro');
+        gate.open('/registro', 'registro');
       }}
       style={({ pressed }) => [styles.fab, { bottom: bottomSpace + spacing.lg }, disabled && { opacity: 0.45 }, pressed && !disabled && { transform: [{ scale: 0.94 }] }]}
     >
