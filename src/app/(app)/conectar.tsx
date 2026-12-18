@@ -26,20 +26,24 @@ const deviceTimeZone = () => {
 export default function ConnectWhatsAppScreen() {
   const link = useLinkWhatsApp();
   const start = useStartWithoutWhatsApp();
-  const markWelcome = useMarkWelcomePending();
+  const welcome = useMarkWelcomePending();
   const me = useMe();
   const { user } = useUser();
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
   useRefetchMeOnFocus(link.isSuccess);
 
   const continueWithoutWhatsApp = async () => {
     setError(null);
+    setStarting(true);
     try {
+      // Marked first: once the start succeeds the app opens Inicio, which looks for it.
+      await welcome.mark();
       await start.run(startProfileBody(user?.fullName ?? user?.firstName, deviceTimeZone()));
-      // Inicio waits for the accounts before it looks at this, so marking it after the start is in time.
-      markWelcome();
     } catch (cause) {
+      await welcome.unmark().catch(() => undefined);
       setError(errorMessage(cause));
+      setStarting(false);
     }
   };
 
@@ -80,11 +84,11 @@ export default function ConnectWhatsAppScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Button label="Abrir WhatsApp" loading={link.isPending} disabled={start.isPending} onPress={() => link.mutate()} />
+        <Button label="Abrir WhatsApp" loading={link.isPending} disabled={starting} onPress={() => link.mutate()} />
         {link.isSuccess ? (
           <Button label="Ya lo conecté" variant="secondary" loading={me.isFetching} onPress={() => me.refetch()} />
         ) : null}
-        <Button label="Usar sin WhatsApp" variant="ghost" loading={start.isPending} disabled={link.isPending} onPress={continueWithoutWhatsApp} />
+        <Button label="Usar sin WhatsApp" variant="ghost" loading={starting} disabled={link.isPending} onPress={continueWithoutWhatsApp} />
       </View>
     </SafeAreaView>
   );
