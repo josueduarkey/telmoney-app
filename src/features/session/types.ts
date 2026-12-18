@@ -34,3 +34,6 @@ export type ProfileSettings = { nombre: string | null; avisos_pagos: PaymentAler
 export type ProfileChanges = { nombre?: string; avisos_pagos?: Partial<PaymentAlerts>; reporte_semanal?: { whatsapp: boolean } };
 
 export type LinkCode = { codigo: string; mensaje: string; expira: string };
+
+/** What the server takes to start a profile without WhatsApp. Both can be changed later in the profile. */
+export type StartProfile = { nombre?: string; zona?: string };

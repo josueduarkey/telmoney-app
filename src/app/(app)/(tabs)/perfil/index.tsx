@@ -32,6 +32,7 @@ import { useWeeklyReport } from '@/features/report';
 import {
   alertsSummary,
   ConnectWhatsAppCard,
+  hasWhatsApp,
   incomeSetting,
   mainIncome,
   nameInitials,
@@ -69,6 +70,7 @@ export default function ProfileScreen() {
   const week = useWeeklyReport();
 
   const profile = me.data?.vinculado ? me.data : null;
+  const whatsapp = hasWhatsApp(me.data);
   const settings = useProfileSettings(!!profile);
   const name = profile?.usuario.nombre ?? user?.fullName ?? user?.firstName ?? 'Tu cuenta';
   const email = user?.primaryEmailAddress?.emailAddress;
@@ -191,23 +193,27 @@ export default function ProfileScreen() {
         {profile ? (
           <View style={styles.section}>
             <SectionHeader title="Conexiones" overline />
+            {whatsapp ? null : <ConnectWhatsAppCard message="Anota tus gastos con un mensaje y recibe tus avisos de cobros." />}
             <ListGroup>
+              {whatsapp ? (
+                <ListRow
+                  first
+                  title="Sincronizar con WhatsApp"
+                  subtitle="Lo que anotes allá aparece aquí"
+                  leading={<WhatsAppTile size={22} />}
+                  trailing={
+                    <Toggle
+                      value
+                      disabled={unlink.isPending}
+                      onValueChange={(on) => {
+                        if (!on) confirmUnlink();
+                      }}
+                    />
+                  }
+                />
+              ) : null}
               <ListRow
-                first
-                title="Sincronizar con WhatsApp"
-                subtitle="Lo que anotes allá aparece aquí"
-                leading={<WhatsAppTile size={22} />}
-                trailing={
-                  <Toggle
-                    value
-                    disabled={unlink.isPending}
-                    onValueChange={(on) => {
-                      if (!on) confirmUnlink();
-                    }}
-                  />
-                }
-              />
-              <ListRow
+                first={!whatsapp}
                 chevron
                 title="Suscripciones"
                 trailing={

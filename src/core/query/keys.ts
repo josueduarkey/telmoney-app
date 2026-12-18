@@ -3,7 +3,7 @@ export const queryKeys = {
   profileSettings: ['profile-settings'] as const,
   available: ['available'] as const,
   score: ['score'] as const,
-  connectLater: (userId: string | null | undefined) => ['connect-later', userId] as const,
+  welcomePending: (userId: string | null | undefined) => ['welcome-pending', userId] as const,
   preference: (name: string, userId: string | null | undefined) => ['preference', name, userId] as const,
   accounts: ['accounts'] as const,
   categories: ['categories'] as const,

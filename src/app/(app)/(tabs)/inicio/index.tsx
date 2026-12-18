@@ -7,6 +7,7 @@ import { accountsTotal, useActiveAccounts, useHiddenAccounts } from '@/features/
 import { EntryFab } from '@/features/entry';
 import { AccountsStrip, BalanceSkeleton, BalanceSummary, DailyNumberStrip, HomeHeader, ModuleLinks, SpendingOverview } from '@/features/home';
 import { MovementRow, useMovementFeed, useRefreshMovements } from '@/features/movements';
+import { useOpenPendingWelcome } from '@/features/onboarding';
 import { RequireWhatsApp, useDailyNumberModule, useHideBalances, useMe, useNightModule, useSimulatorModule } from '@/features/session';
 
 const RECENT_COUNT = 3;
@@ -17,6 +18,7 @@ function HomeContent() {
   const { isHidden } = useHiddenAccounts();
   const shown = accounts.accounts.filter((account) => !isHidden(account.id));
   const recent = useMovementFeed({});
+  useOpenPendingWelcome(accounts.data ? accounts.accounts.length : undefined);
   const refreshMovements = useRefreshMovements();
   const [hidden, setHidden] = useHideBalances();
   const [dailyNumber] = useDailyNumberModule();

@@ -9,7 +9,7 @@ export function DailyNumberStrip({ today }: { today: Today }) {
     return (
       <View style={styles.card}>
         <Text variant="callout" color={colors.inkSoft}>
-          Dile tus saldos al bot para calcular cuánto puedes gastar hoy.
+          Anota el saldo de tus cuentas para calcular cuánto puedes gastar hoy.
         </Text>
       </View>
     );

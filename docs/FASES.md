@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Proyecto Expo, tokens, fuentes, componentes base | Hecha |
 | 1 | Login con Clerk (código por correo y Google), cliente de API, React Query | Hecha |
-| 2 | Conectar WhatsApp, guards de sesión, pestañas nativas | Hecha |
+| 2 | Conectar WhatsApp o usar la app sin WhatsApp, guards de sesión, pestañas nativas | Hecha; usar la app sin WhatsApp espera que se despliegue el PR #11 del bot |
 | 3 | Inicio, cuentas, movimientos (lista, búsqueda, filtros, borrar) | Hecha |
 | 4 | Registro de gasto, ingreso y transferencia con teclado de centavos | Hecha |
 | 5 | Presupuesto: quincena y pagos fijos con «Ya pagué» | Hecha |
@@ -20,6 +20,7 @@
 | Crear, editar y borrar categorías | Fusionar y desplegar el PR #8 del bot. La app ya lo usa | 6 |
 | Enviar el reporte por WhatsApp | Aplicar la migración 0042 y desplegar el PR #9 del bot. La app ya lo usa; el correo queda para después | 7 |
 | Borrar la cuenta desde la app | Aplicar la migración 0043, desplegar el PR #10 del bot y activar en Clerk que cada quien pueda borrar su cuenta. Apple lo exige (regla 5.1.1(v)). La app ya lo usa | 9 |
+| Usar la app sin WhatsApp | Aplicar la migración 0044 en Neon y desplegar el PR #11 del bot, que va después de #8, #9 y #10. La app ya lo usa: sin él, «Usar sin WhatsApp» da error | 2 |
 
 «Ver planes» solo informa. Para vender Plus o Pro dentro de la app en iOS, Apple pide compras integradas (regla 3.1.1), así que no hay botón de pago.
 

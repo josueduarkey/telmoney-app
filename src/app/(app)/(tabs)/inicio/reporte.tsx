@@ -4,6 +4,7 @@ import { errorMessage } from '@/core/api/errors';
 import { Card, colors, ErrorState, LoadingState, Money, Screen, SectionHeader, spacing, Text } from '@/design';
 import { CategoryBreakdown } from '@/features/movements';
 import { DailyBars, useWeeklyReport } from '@/features/report';
+import { useHasWhatsApp } from '@/features/session';
 import { formatMoney } from '@/lib/money';
 
 function changeLabel(change: number | null, previous: number) {
@@ -15,6 +16,7 @@ function changeLabel(change: number | null, previous: number) {
 
 export default function WeeklyReportScreen() {
   const { report, income, isPending, error, isRefetching, refetch } = useWeeklyReport();
+  const whatsapp = useHasWhatsApp();
 
   if (isPending || error || !report) {
     return <Screen>{error ? <ErrorState message={errorMessage(error)} onRetry={refetch} /> : <LoadingState />}</Screen>;
@@ -57,9 +59,11 @@ export default function WeeklyReportScreen() {
         )}
       </View>
 
-      <Text variant="footnote" color={colors.faint} align="center">
-        El bot también te manda este resumen por WhatsApp.
-      </Text>
+      {whatsapp ? (
+        <Text variant="footnote" color={colors.faint} align="center">
+          El bot también te manda este resumen por WhatsApp.
+        </Text>
+      ) : null}
     </Screen>
   );
 }
