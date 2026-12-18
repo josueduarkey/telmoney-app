@@ -1,4 +1,11 @@
 export * from './drafts';
-export { useOnboarding } from './hooks';
+export { useOnboarding, type EntryMode, type Onboarding } from './hooks';
+export { ctaLabel, firstName, stepNote, summaryRows } from './summary';
 export { useMarkWelcomePending, useOpenPendingWelcome } from './welcome';
-export { AccountDraftRow } from './components/AccountDraftRow';
+export { StepHeader, STEP_COUNT } from './components/StepHeader';
+export { WelcomeStep } from './components/WelcomeStep';
+export { GoalStep } from './components/GoalStep';
+export { AccountsStep } from './components/AccountsStep';
+export { ModeStep } from './components/ModeStep';
+export { PayStep } from './components/PayStep';
+export { DoneStep } from './components/DoneStep';
