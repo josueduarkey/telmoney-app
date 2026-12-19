@@ -6,3 +6,4 @@ export { CaptureHeader } from './components/CaptureHeader';
 export { CaptureMessage } from './components/CaptureMessage';
 export { ProposalRows, type ProposalRow } from './components/ProposalRows';
 export { Waves } from './components/Waves';
+export { useReceiptScan, type ScanPhase } from './useReceiptScan';
