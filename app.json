@@ -40,7 +40,21 @@
         }
       ],
       "expo-image",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Telmoney usa el micrófono para que anotes un gasto diciéndolo en voz alta."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Telmoney usa la cámara para leer el total de tus recibos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

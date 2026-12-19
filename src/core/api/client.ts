@@ -43,3 +43,13 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   const body = await response.json().catch(() => undefined);
   return unwrap(Promise.resolve({ data: response.ok ? (body as T) : undefined, error: body, response }));
 }
+
+/** Sends a file as multipart. The content type is left to fetch, which adds the boundary. */
+export async function upload<T>(path: string, form: FormData): Promise<T> {
+  const headers = new Headers();
+  const token = await getSessionToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`${env.apiUrl}${path}`, { method: 'POST', body: form, headers });
+  const body = await response.json().catch(() => undefined);
+  return unwrap(Promise.resolve({ data: response.ok ? (body as T) : undefined, error: body, response }));
+}
