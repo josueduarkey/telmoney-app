@@ -87,6 +87,8 @@ export default function AppLayout() {
         <Stack.Screen name="suscripcion/[id]/index" options={fitted} />
         <Stack.Screen name="suscripcion/[id]/editar" options={sheet} />
         <Stack.Screen name="bienvenida" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="audio" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="camara" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
     </Stack>
   );
