@@ -1,5 +1,5 @@
 export { useAmountInput, pushKey, type KeypadKey } from './hooks/useAmountInput';
-export { useEntryForm } from './hooks/useEntryForm';
+export { useEntryForm, type EntryDraft } from './hooks/useEntryForm';
 export { Keypad } from './components/Keypad';
 export { AmountDisplay } from './components/AmountDisplay';
 export { CategoryPicker } from './components/CategoryPicker';
@@ -9,3 +9,5 @@ export { AmountSheet } from './components/AmountSheet';
 export { DueDateField } from './components/DueDateField';
 export { EntryFab } from './components/EntryFab';
 export { DateChip } from './components/DateChip';
+export { leaveEntryDraft, takeEntryDraft } from './draft';
+export { saveLabels } from './labels';

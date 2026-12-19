@@ -13,7 +13,8 @@ import { toCents } from '@/lib/money';
 
 import { entryError, entryHint } from '../hint';
 import { useAmountInput } from '../hooks/useAmountInput';
-import { useEntryForm } from '../hooks/useEntryForm';
+import { useEntryForm, type EntryDraft } from '../hooks/useEntryForm';
+import { saveLabels } from '../labels';
 import { AccountPicker } from './AccountPicker';
 import { AmountDisplay } from './AmountDisplay';
 import { CategoryPicker } from './CategoryPicker';
@@ -26,15 +27,10 @@ const types: { value: MovementType; label: string; color: string }[] = [
   { value: 'transfer', label: 'Transferencia', color: colors.transfer },
 ];
 
-const saveLabels: Record<MovementType, string> = {
-  expense: 'Guardar gasto',
-  income: 'Guardar ingreso',
-  transfer: 'Guardar transferencia',
-};
 
 type Props = {
   title: string;
-  initial?: Movement;
+  initial?: Movement | EntryDraft;
   busy?: boolean;
   onSubmit: (movement: NewMovement) => Promise<unknown>;
   onClose: () => void;
